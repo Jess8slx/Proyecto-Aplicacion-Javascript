@@ -1,0 +1,15 @@
+const express = require('express');
+const cors = require('cors');
+const { errorHandler } = require('./middlewares/errorHandler.middleware');
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+app.get('/', (req, res) => res.json({ ok: true, mensaje: 'API Coworking funcionando' }));
+app.use('/api/facilidades', require('./routes/facilidad.routes'));
+
+app.use(errorHandler);
+
+module.exports = app;
