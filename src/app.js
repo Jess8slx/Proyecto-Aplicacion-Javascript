@@ -9,6 +9,7 @@ app.use(express.json());
 
 app.get('/', (req, res) => res.json({ ok: true, mensaje: 'API Coworking funcionando' }));
 app.use('/api/facilidades', require('./routes/facilidad.routes'));
+app.use('/api/usuarios', require('./routes/usuario.routes'));
 
 app.use(errorHandler);
 
