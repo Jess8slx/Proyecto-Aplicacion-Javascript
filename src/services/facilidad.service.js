@@ -43,7 +43,7 @@ class FacilidadService {
         await facilidadRepository.delete(id);
     }
 
-    // Falta agregar 
+
 }
 
 module.exports = new FacilidadService();

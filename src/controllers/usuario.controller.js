@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const UsuarioService = require('../services/usuario.service');
+const usuarioService = require('../services/usuario.service');
 
 
 
@@ -7,14 +7,14 @@ class UsuarioController {
 
     async registrar(req, res) {
         const datosRegistro = req.body
-        const usuario = await UsuarioService.registrar(datosRegistro);
+        const usuario = await usuarioService.registrar(datosRegistro);
         const { password_hash, ...usuarioSinPassword } = usuario;
         res.status(201).json({ success: true, data: usuarioSinPassword, });
     }
 
     async login(req, res) {
         const credenciales = req.body;
-        const usuario = await UsuarioService.login(credenciales.correo, credenciales.password);
+        const usuario = await usuarioService.login(credenciales.correo, credenciales.password);
         const { password_hash, ...usuarioSinPassword } = usuario;
 
         const token = jwt.sign(
@@ -28,7 +28,7 @@ class UsuarioController {
 
     async actualizarPerfil(req, res) {
         const nuevosDatos = req.body;
-        const usuario = await UsuarioService.actualizarPerfil(req.params.id, nuevosDatos);
+        const usuario = await usuarioService.actualizarPerfil(req.params.id, nuevosDatos);
         const { password_hash, ...usuarioSinPassword } = usuario;
         res.json({ success: true, data: usuarioSinPassword });
     }
