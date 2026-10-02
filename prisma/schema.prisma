@@ -8,31 +8,31 @@ datasource db {
 }
 
 model Usuario {
-  id_usuario       String   @id @default(uuid())
+  id_usuario       String    @id @default(uuid())
   nombre           String
   apellido         String
-  correo           String   @unique
+  correo           String    @unique
   telefono         String?
   password_hash    String
   fecha_nacimiento DateTime? @db.Date
   foto_perfil      String?
-  rol              Int      @default(2) // 1 = admin, 2 = cliente
-  created_at       DateTime @default(now())
+  rol              Int       @default(2) // 1 = admin, 2 = cliente
+  created_at       DateTime  @default(now())
 
-  reservas         Reserva[]
+  reservas Reserva[]
 
   @@map("usuarios")
 }
 
 model Espacio {
-  id_espacio  String   @id @default(uuid())
-  nombre      String
+  id_espacio  String  @id @default(uuid())
+  nombre      String  @unique
   tipo        String
   descripcion String?
   capacidad   Int
-  precio_hora Decimal  @db.Decimal(10, 2)
-  precio_dia  Decimal  @db.Decimal(10, 2)
-  estado      Int      @default(1) // 1 = activo, 2 = inactivo
+  precio_hora Decimal @db.Decimal(10, 2)
+  precio_dia  Decimal @db.Decimal(10, 2)
+  estado      Int     @default(1) // 1 = activo, 2 = inactivo
 
   facilidades EspacioFacilidad[]
   horarios    HorarioEspacio[]
@@ -46,7 +46,7 @@ model Facilidad {
   id_facilidad String @id @default(uuid())
   nombre       String @unique
 
-  espacios     EspacioFacilidad[]
+  espacios EspacioFacilidad[]
 
   @@map("facilidades")
 }
@@ -55,33 +55,33 @@ model EspacioFacilidad {
   id_espacio   String
   id_facilidad String
 
-  espacio      Espacio   @relation(fields: [id_espacio], references: [id_espacio], onDelete: Cascade)
-  facilidad    Facilidad @relation(fields: [id_facilidad], references: [id_facilidad], onDelete: Cascade)
+  espacio   Espacio   @relation(fields: [id_espacio], references: [id_espacio], onDelete: Cascade)
+  facilidad Facilidad @relation(fields: [id_facilidad], references: [id_facilidad], onDelete: Cascade)
 
   @@id([id_espacio, id_facilidad])
   @@map("espacio_facilidad")
 }
 
 model HorarioEspacio {
-  id_horario    String  @id @default(uuid())
+  id_horario    String   @id @default(uuid())
   id_espacio    String
   dias_cron     String
   hora_apertura DateTime @db.Time()
   hora_cierre   DateTime @db.Time()
   cerrado       Boolean  @default(false)
 
-  espacio       Espacio  @relation(fields: [id_espacio], references: [id_espacio], onDelete: Cascade)
+  espacio Espacio @relation(fields: [id_espacio], references: [id_espacio], onDelete: Cascade)
 
   @@map("horario_espacios")
 }
 
 model Imagen {
-  id_imagen  String  @id @default(uuid())
+  id_imagen  String @id @default(uuid())
   id_espacio String
   url        String
-  orden      Int?    @default(0)
+  orden      Int?   @default(0)
 
-  espacio    Espacio @relation(fields: [id_espacio], references: [id_espacio], onDelete: Cascade)
+  espacio Espacio @relation(fields: [id_espacio], references: [id_espacio], onDelete: Cascade)
 
   @@map("imagenes")
 }
@@ -96,8 +96,8 @@ model Reserva {
   precio_total Decimal  @db.Decimal(10, 2)
   created_at   DateTime @default(now())
 
-  usuario      Usuario  @relation(fields: [id_usuario], references: [id_usuario], onDelete: Cascade)
-  espacio      Espacio  @relation(fields: [id_espacio], references: [id_espacio], onDelete: Cascade)
+  usuario Usuario @relation(fields: [id_usuario], references: [id_usuario], onDelete: Cascade)
+  espacio Espacio @relation(fields: [id_espacio], references: [id_espacio], onDelete: Cascade)
 
   @@index([id_espacio, inicio, fin])
   @@map("reservas")

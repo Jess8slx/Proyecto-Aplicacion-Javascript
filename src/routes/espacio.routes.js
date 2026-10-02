@@ -1,0 +1,13 @@
+const express = require('express');
+const router = express.Router();
+const espacioController = require('../controllers/espacio.controller');
+const { asyncHandler } = require('../middlewares/asyncHandler');
+const { verificarToken } = require('../middlewares/auth.middleware');
+const { verificarRol } = require('../middlewares/rol.middleware');
+
+router.get('/', asyncHandler((req, res) => espacioController.listar(req, res)));
+router.get('/:id', asyncHandler((req, res) => espacioController.obtenerPorId(req, res)));
+router.post('/', verificarToken, verificarRol(1), asyncHandler((req, res) => espacioController.crear(req, res)));
+router.put('/:id', verificarToken, verificarRol(1), asyncHandler((req, res) => espacioController.actualizar(req, res)));
+
+module.exports = router;
