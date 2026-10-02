@@ -25,14 +25,16 @@ model Usuario {
 }
 
 model Espacio {
-  id_espacio  String  @id @default(uuid())
-  nombre      String  @unique
-  tipo        String
-  descripcion String?
-  capacidad   Int
-  precio_hora Decimal @db.Decimal(10, 2)
-  precio_dia  Decimal @db.Decimal(10, 2)
-  estado      Int     @default(1) // 1 = activo, 2 = inactivo
+  id_espacio   String   @id @default(uuid())
+  nombre       String   @unique
+  tipo         String
+  descripcion  String?
+  capacidad    Int
+  permite_hora Boolean  @default(true)
+  permite_dia  Boolean  @default(false)
+  precio_hora  Decimal? @db.Decimal(10, 2)
+  precio_dia   Decimal? @db.Decimal(10, 2)
+  estado       Int      @default(1) // 1 = activo, 2 = inactivo
 
   facilidades EspacioFacilidad[]
   horarios    HorarioEspacio[]
@@ -92,6 +94,7 @@ model Reserva {
   id_espacio   String
   inicio       DateTime
   fin          DateTime
+  tipo         Int      @default(1) // 1 = por horas, 2 = día completo
   estado       Int      @default(1) // 1 = confirmada, 2 = cancelada
   precio_total Decimal  @db.Decimal(10, 2)
   created_at   DateTime @default(now())

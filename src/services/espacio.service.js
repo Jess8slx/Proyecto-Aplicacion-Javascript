@@ -19,25 +19,31 @@ class EspacioService {
     async crear(datos) {
         const existente = await espacioRepository.findByNombre(datos.nombre);
         if (existente) {
-            const error = new Error('Nombre  ya registrado');
+            const error = new Error('Nombre ya registrado');
             error.statusCode = 409;
             throw error;
         }
 
-        if (datos.capacidad <= 0) {
+        if (!(datos.capacidad > 0)) {
             const error = new Error('La capacidad debe ser mayor a 0');
             error.statusCode = 400;
             throw error;
         }
 
-        if (datos.precio_hora <= 0) {
-            const error = new Error('El precio debe ser mayor a 0');
+        if (!datos.permite_hora && !datos.permite_dia) {
+            const error = new Error('El espacio debe permitir al menos una modalidad (por hora o day pass)');
             error.statusCode = 400;
             throw error;
         }
 
-        if (datos.precio_dia <= 0) {
-            const error = new Error('El precio debe ser mayor a 0');
+        if (datos.permite_hora && !(datos.precio_hora > 0)) {
+            const error = new Error('Si permite reserva por hora, el precio por hora debe ser mayor a 0');
+            error.statusCode = 400;
+            throw error;
+        }
+
+        if (datos.permite_dia && !(datos.precio_dia > 0)) {
+            const error = new Error('Si permite day pass, el precio por día debe ser mayor a 0');
             error.statusCode = 400;
             throw error;
         }
@@ -48,9 +54,11 @@ class EspacioService {
             tipo: datos.tipo,
             descripcion: datos.descripcion,
             capacidad: datos.capacidad,
-            precio_hora: datos.precio_hora,
-            precio_dia: datos.precio_dia,
-            estado: datos.estado,
+            permite_hora: datos.permite_hora,
+            permite_dia: datos.permite_dia,
+            precio_hora: datos.permite_hora ? datos.precio_hora : null,
+            precio_dia: datos.permite_dia ? datos.precio_dia : null,
+            estado: datos.estado
 
         }
 
