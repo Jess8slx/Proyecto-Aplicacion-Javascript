@@ -1,0 +1,279 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&display=swap');
+
+:root {
+  --fondo: #eef1f2;
+  --superficie: #ffffff;
+  --tinta: #16252c;
+  --tinta-suave: #566870;
+  --linea: #cfd8dc;
+  --acento: #0b6b63;
+  --acento-oscuro: #08504a;
+  --error: #a12622;
+  --fuente-titulo: 'Bricolage Grotesque', 'Segoe UI', sans-serif;
+  --fuente-texto: 'Source Sans 3', 'Segoe UI', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--tinta);
+  font-family: var(--fuente-texto);
+  line-height: 1.5;
+}
+
+h1,
+h2 {
+  font-family: var(--fuente-titulo);
+  line-height: 1.15;
+  margin: 0;
+}
+
+a {
+  color: var(--acento);
+}
+
+[role='alert'] {
+  color: var(--error);
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}
+
+/* Barra superior */
+.cabecera {
+  background: var(--superficie);
+  border-bottom: 1px solid var(--linea);
+}
+
+.cabecera-interior,
+.contenido {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.cabecera-interior {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  min-height: 64px;
+}
+
+.marca {
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.navegacion {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.navegacion span {
+  color: var(--tinta-suave);
+}
+
+/* Botones */
+.boton {
+  display: inline-block;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--acento);
+  border-radius: 6px;
+  background: var(--acento);
+  color: #fff;
+  cursor: pointer;
+}
+
+.boton:hover:not(:disabled) {
+  background: var(--acento-oscuro);
+}
+
+.boton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.boton-secundario {
+  background: transparent;
+  color: var(--acento);
+}
+
+.boton-secundario:hover:not(:disabled) {
+  background: #e0eeec;
+}
+
+/* Catálogo */
+.encabezado-catalogo {
+  padding: 2.5rem 0 1.5rem;
+}
+
+.encabezado-catalogo h1 {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+.encabezado-catalogo p {
+  margin: 0.5rem 0 0;
+  color: var(--tinta-suave);
+  max-width: 60ch;
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+  padding-bottom: 2rem;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.tarjeta-foto {
+  aspect-ratio: 4 / 3;
+  background: #dfe5e8;
+}
+
+.tarjeta-foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sin-foto {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--tinta-suave);
+}
+
+.miniaturas {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem 0;
+}
+
+.miniatura {
+  width: 48px;
+  height: 36px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  overflow: hidden;
+  background: none;
+  cursor: pointer;
+}
+
+.miniatura img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.miniatura[aria-current='true'] {
+  border-color: var(--acento);
+}
+
+.tarjeta-cuerpo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+
+.tarjeta-cuerpo h2 {
+  font-size: 1.25rem;
+}
+
+.tarjeta-cuerpo p {
+  margin: 0;
+}
+
+.tarjeta-tipo {
+  color: var(--tinta-suave);
+}
+
+.tarifas {
+  display: grid;
+  gap: 0.25rem;
+  margin: auto 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--linea);
+}
+
+.tarifas div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.tarifas dt {
+  color: var(--tinta-suave);
+}
+
+.tarifas dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 3rem;
+}
+
+.paginacion .boton {
+  min-width: 2.5rem;
+}
+
+/* Login y registro */
+.pagina-formulario {
+  max-width: 420px;
+  margin: 3rem auto;
+  padding: 0 1.25rem;
+}
+
+.pagina-formulario form {
+  display: grid;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.pagina-formulario label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.pagina-formulario input {
+  font: inherit;
+  font-weight: 400;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+  background: var(--superficie);
+}

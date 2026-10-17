@@ -28,7 +28,7 @@ export default function LoginPage() {
     };
 
     return (
-        <main>
+        <main className="pagina-formulario">
             <h1>Iniciar sesión</h1>
             <form onSubmit={manejarEnvio}>
                 <label>

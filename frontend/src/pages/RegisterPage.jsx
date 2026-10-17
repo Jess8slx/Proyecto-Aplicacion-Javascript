@@ -41,7 +41,7 @@ export default function RegisterPage() {
     };
 
     return (
-        <main>
+        <main className="pagina-formulario">
             <h1>Crear cuenta</h1>
             <form onSubmit={manejarEnvio}>
                 <label>
