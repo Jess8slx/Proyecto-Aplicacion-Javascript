@@ -23,7 +23,7 @@ class UsuarioService {
             password_hash: password_hash,
             fecha_nacimiento: datos.fecha_nacimiento,
             foto_perfil: datos.foto_perfil,
-            rol: datos.rol
+            rol: 2
 
         }
 
