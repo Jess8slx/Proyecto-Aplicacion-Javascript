@@ -13,3 +13,4 @@ postgres_data/
 .windsurf/
 skills-lock.json
 .vscode/
+uploads/
