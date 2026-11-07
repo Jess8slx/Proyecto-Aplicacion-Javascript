@@ -92,12 +92,12 @@ model Reserva {
   id_reserva   String   @id @default(uuid())
   id_usuario   String
   id_espacio   String
-  inicio       DateTime
-  fin          DateTime
+  inicio       DateTime @db.Timestamptz(3)
+  fin          DateTime @db.Timestamptz(3)
   tipo         Int      @default(1) // 1 = por horas, 2 = día completo
   estado       Int      @default(1) // 1 = confirmada, 2 = cancelada
   precio_total Decimal  @db.Decimal(10, 2)
-  created_at   DateTime @default(now())
+  created_at   DateTime @default(now()) @db.Timestamptz(3)
 
   usuario Usuario @relation(fields: [id_usuario], references: [id_usuario], onDelete: Cascade)
   espacio Espacio @relation(fields: [id_espacio], references: [id_espacio], onDelete: Cascade)

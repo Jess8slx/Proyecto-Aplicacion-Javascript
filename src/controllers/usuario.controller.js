@@ -20,7 +20,7 @@ class UsuarioController {
         const token = jwt.sign(
             { id: usuario.id_usuario, rol: usuario.rol },
             process.env.JWT_SECRET,
-            { expiresIn: '1h' }
+            { expiresIn: '8h' }
         );
         res.json({ success: true, data: { usuario: usuarioSinPassword, token: token } });
 

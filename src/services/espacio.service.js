@@ -2,8 +2,22 @@ const espacioRepository = require('../repositories/espacio.repository');
 
 class EspacioService {
 
-    async listar() {
-        return await espacioRepository.findAll();
+    async listar(pagina, limite) {
+        const page = Math.max(parseInt(pagina) || 1, 1);
+        const limit = Math.min(Math.max(parseInt(limite) || 6, 1), 50);
+        const skip = (page - 1) * limit;
+
+        const { datos, total } = await espacioRepository.findAll({ skip, take: limit });
+
+        return {
+            data: datos,
+            meta: {
+                total,
+                page,
+                limit,
+                totalPages: Math.ceil(total / limit)
+            }
+        };
     }
 
     async obtenerPorId(id) {
@@ -42,7 +56,7 @@ class EspacioService {
         }
     }
 
-    async crear(datos) {
+    async crear(datos, urlsImagenes = []) {
         const existente = await espacioRepository.findByNombre(datos.nombre);
         if (existente) {
             const error = new Error('Nombre ya registrado');
@@ -61,7 +75,10 @@ class EspacioService {
             permite_dia: datos.permite_dia,
             precio_hora: datos.permite_hora ? datos.precio_hora : null,
             precio_dia: datos.permite_dia ? datos.precio_dia : null,
-            estado: datos.estado
+            estado: datos.estado,
+            imagenes: {
+                create: urlsImagenes.map((url, indice) => ({ url, orden: indice }))
+            }
         };
 
         return await espacioRepository.create(nuevoEspacio);
@@ -83,7 +100,7 @@ class EspacioService {
             estado: datos.estado
         };
 
-        // Descartar los que no llegaron (undefined), para que no pisen valores existentes
+        // Descartar los que no llegaron (undefined), para que no reemplazen los valores existentes
         const camposNuevos = Object.fromEntries(
             Object.entries(camposRecibidos).filter(([, valor]) => valor !== undefined)
         );
