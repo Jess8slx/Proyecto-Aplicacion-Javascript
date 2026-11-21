@@ -21,7 +21,7 @@ class ReservaRepository {
     }
 
     async crearSiLibre(datos) {
-        // Todo lo que sigue ocurre en UNA transacción: o se completa entero, o no se guarda nada
+
         return await prisma.$transaction(async (tx) => {
 
             // 1. Bloqueo: se toma la fila del espacio con FOR UPDATE.
@@ -50,6 +50,26 @@ class ReservaRepository {
         return await prisma.reserva.update({
             where: { id_reserva: id },
             data: datos
+        });
+    }
+
+    async findParaEstadisticas(desde, hasta) {
+        return await prisma.reserva.findMany({
+            where: { inicio: { lt: hasta }, fin: { gt: desde } },
+            select: { id_espacio: true, inicio: true, fin: true, estado: true, precio_total: true }
+        });
+    }
+
+    async findOcupacion(idEspacio, desde, hasta) {
+        return await prisma.reserva.findMany({
+            where: {
+                id_espacio: idEspacio,
+                estado: 1,
+                inicio: { lt: hasta },
+                fin: { gt: desde }
+            },
+            select: { inicio: true, fin: true },
+            orderBy: { inicio: 'asc' }
         });
     }
 }

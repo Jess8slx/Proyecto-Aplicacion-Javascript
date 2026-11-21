@@ -6,7 +6,7 @@ const aBooleano = (valor) => valor === true || valor === 'true';
 
 class EspacioController {
     async listar(req, res) {
-        const { data, meta } = await espacioService.listar(req.query.page, req.query.limit);
+        const { data, meta } = await espacioService.listar(req.query.page, req.query.limit, req.query);
         res.json({ success: true, data, meta });
     }
 
@@ -30,10 +30,12 @@ class EspacioController {
             estado: body.estado ? Number(body.estado) : undefined
         };
 
+        // Con multipart, un campo repetido llega como lista y uno solo como texto
+        const facilidades = [].concat(body.facilidades ?? []).filter(Boolean);
         const urlsImagenes = (req.files || []).map((archivo) => `/uploads/${archivo.filename}`);
 
         try {
-            const espacio = await espacioService.crear(datosEspacio, urlsImagenes);
+            const espacio = await espacioService.crear(datosEspacio, urlsImagenes, facilidades);
             res.status(201).json({ success: true, data: espacio });
         } catch (error) {
             // Si falló la validación, borrar los archivos que multer ya guardó
@@ -46,6 +48,15 @@ class EspacioController {
         const datosEspacio = req.body;
         const espacio = await espacioService.actualizar(req.params.id, datosEspacio);
         res.json({ success: true, data: espacio });
+    }
+
+    async asignarFacilidades(req, res) {
+        const espacio = await espacioService.asignarFacilidades(req.params.id, req.body?.facilidades);
+        res.json({ success: true, data: espacio });
+    }
+    async estadisticas(req, res) {
+        const datos = await reservaService.estadisticas(req.query.desde, req.query.hasta);
+        res.json({ success: true, data: datos });
     }
 
 

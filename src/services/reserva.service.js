@@ -1,5 +1,7 @@
 const reservaRepository = require('../repositories/reserva.repository');
 const espacioService = require('./espacio.service');
+const { crearError, parsearFechaUTC } = require('../utils/validaciones');
+
 
 // Constantes
 const MS_HORA = 60 * 60 * 1000;
@@ -9,23 +11,11 @@ const TIPO_DIA = 2;
 const ESPACIO_ACTIVO = 1;
 const RESERVA_CANCELADA = 2;
 const ROL_ADMIN = 1;
+const MAX_DIAS_OCUPACION = 62;
+const MAX_DIAS_ESTADISTICAS = 366;
 
-function crearError(mensaje, statusCode) {
-    const error = new Error(mensaje);
-    error.statusCode = statusCode;
-    return error;
-}
 
-function parsearFechaUTC(valor, nombreCampo) {
-    if (typeof valor !== 'string' || !valor.endsWith('Z')) {
-        throw crearError(`"${nombreCampo}" debe ser una fecha ISO en UTC (terminar en Z)`, 400);
-    }
-    const fecha = new Date(valor);
-    if (isNaN(fecha.getTime())) {
-        throw crearError(`"${nombreCampo}" no es una fecha válida`, 400);
-    }
-    return fecha;
-}
+
 
 class ReservaService {
 
@@ -117,12 +107,95 @@ class ReservaService {
             throw crearError('La reserva ya está cancelada', 409);
         }
 
-        // Regla que agregué yo, borrala si no la querés
         if (reserva.inicio <= new Date()) {
             throw crearError('No se puede cancelar una reserva que ya comenzó', 400);
         }
 
         return await reservaRepository.update(id, { estado: RESERVA_CANCELADA });
+    }
+
+    async ocupacion(idEspacio, desdeTexto, hastaTexto) {
+        const desde = parsearFechaUTC(desdeTexto, 'desde');
+        const hasta = parsearFechaUTC(hastaTexto, 'hasta');
+
+        if (hasta <= desde) {
+            throw crearError('"hasta" debe ser posterior a "desde"', 400);
+        }
+        if (hasta - desde > MAX_DIAS_OCUPACION * MS_DIA) {
+            throw crearError(`El rango no puede superar ${MAX_DIAS_OCUPACION} días`, 400);
+        }
+
+        await espacioService.obtenerPorId(idEspacio);
+        return await reservaRepository.findOcupacion(idEspacio, desde, hasta);
+    }
+
+    async estadisticas(desdeTexto, hastaTexto) {
+        const desde = parsearFechaUTC(desdeTexto, 'desde');
+        const hasta = parsearFechaUTC(hastaTexto, 'hasta');
+
+        if (hasta <= desde) {
+            throw crearError('"hasta" debe ser posterior a "desde"', 400);
+        }
+        if (hasta - desde > MAX_DIAS_ESTADISTICAS * MS_DIA) {
+            throw crearError(`El período no puede superar ${MAX_DIAS_ESTADISTICAS} días`, 400);
+        }
+
+        const [espacios, reservas] = await Promise.all([
+            espacioService.listarResumen(),
+            reservaRepository.findParaEstadisticas(desde, hasta)
+        ]);
+
+        const horasDelPeriodo = (hasta - desde) / MS_HORA;
+
+        const filas = new Map(espacios.map((espacio) => [
+            espacio.id_espacio,
+            { id_espacio: espacio.id_espacio, nombre: espacio.nombre, tipo: espacio.tipo, estado: espacio.estado, reservas: 0, horas: 0, ingresos: 0 }
+        ]));
+
+        let canceladas = 0;
+        for (const reserva of reservas) {
+            if (reserva.estado === RESERVA_CANCELADA) {
+                canceladas += 1;
+                continue;
+            }
+
+            const fila = filas.get(reserva.id_espacio);
+            if (!fila) continue;
+
+            // Solo cuenta la parte de la reserva que cae dentro del período
+            const desdeEfectivo = Math.max(reserva.inicio.getTime(), desde.getTime());
+            const hastaEfectivo = Math.min(reserva.fin.getTime(), hasta.getTime());
+
+            fila.reservas += 1;
+            fila.horas += (hastaEfectivo - desdeEfectivo) / MS_HORA;
+            fila.ingresos += Number(reserva.precio_total);
+        }
+
+        const redondear = (valor, decimales) => Number(valor.toFixed(decimales));
+
+        const lista = [...filas.values()]
+            .map((fila) => ({
+                ...fila,
+                horas: redondear(fila.horas, 1),
+                ingresos: redondear(fila.ingresos, 2),
+                ocupacion: redondear((fila.horas / horasDelPeriodo) * 100, 1)
+            }))
+            .sort((a, b) => b.ocupacion - a.ocupacion || a.nombre.localeCompare(b.nombre));
+
+        const horasTotales = [...filas.values()].reduce((suma, fila) => suma + fila.horas, 0);
+
+        return {
+            periodo: { desde, hasta },
+            resumen: {
+                reservas: lista.reduce((suma, fila) => suma + fila.reservas, 0),
+                canceladas,
+                ingresos: redondear(lista.reduce((suma, fila) => suma + fila.ingresos, 0), 2),
+                ocupacion: espacios.length === 0
+                    ? 0
+                    : redondear((horasTotales / (horasDelPeriodo * espacios.length)) * 100, 1)
+            },
+            espacios: lista
+        };
     }
 }
 
