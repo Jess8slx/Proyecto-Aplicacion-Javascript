@@ -1,10 +1,8 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { urlImagen } from '../services/api';
 import { etiquetaSingular, tonoDelTipo } from '../utils/tipos';
-
-const MONEDA = 'Q';
-
-const formatearPrecio = (valor) => `${MONEDA} ${Number(valor).toFixed(2)}`;
+import { formatearPrecio } from '../utils/precios';
 
 export default function EspacioCard({ espacio }) {
     const [indice, setIndice] = useState(0);
@@ -40,7 +38,9 @@ export default function EspacioCard({ espacio }) {
             </div>
 
             <div className="tarjeta-info">
-                <h3>{espacio.nombre}</h3>
+                <h3>
+                    <Link to={`/espacios/${espacio.id_espacio}`}>{espacio.nombre}</Link>
+                </h3>
                 <div className="tarjeta-meta">
                     <span className="tarjeta-tipo">{etiquetaSingular(espacio.tipo)}</span>
                     <span>

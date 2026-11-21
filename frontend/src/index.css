@@ -514,3 +514,535 @@ a {
     padding: 1.75rem;
   }
 }
+
+/* La tarjeta entera es clicable a través del enlace del nombre */
+.tarjeta {
+  position: relative;
+}
+
+.tarjeta-info h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.tarjeta-info h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+}
+
+.tarjeta-info h3 a:focus-visible {
+  outline: none;
+}
+
+.tarjeta:has(h3 a:focus-visible) {
+  box-shadow: 0 0 0 3px var(--tinta);
+}
+
+.puntos {
+  z-index: 1;
+}
+
+/* Detalle del espacio */
+.detalle {
+  padding-bottom: 4rem;
+}
+
+.volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 1.5rem 0 1rem;
+  color: var(--tinta);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.volver:hover {
+  text-decoration: underline;
+}
+
+.detalle-superior {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.galeria-principal {
+  aspect-ratio: 4 / 3;
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--lavanda);
+}
+
+.galeria-principal img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.galeria-miniaturas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.galeria-miniatura {
+  width: 72px;
+  height: 54px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  overflow: hidden;
+  background: none;
+  cursor: pointer;
+}
+
+.galeria-miniatura img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.galeria-miniatura[aria-current='true'] {
+  border-color: var(--tinta);
+}
+
+.detalle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.detalle-info h1 {
+  font-size: clamp(2rem, 4.5vw, 3rem);
+}
+
+.detalle-info p {
+  margin: 0;
+}
+
+.detalle-capacidad {
+  color: var(--tinta-suave);
+}
+
+.etiqueta-tipo {
+  align-self: flex-start;
+  padding: 0.25rem 0.9rem;
+  border-radius: 999px;
+  background: var(--tono);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.subtitulo {
+  font-size: 1.35rem;
+  margin-top: 0.75rem;
+}
+
+.facilidades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.facilidades li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.9rem 0.4rem 0.7rem;
+  background: #fff;
+  border: 1.5px solid var(--linea);
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.facilidades li:hover {
+  background: var(--lavanda);
+  border-color: var(--lavanda);
+}
+
+.detalle-tarifas {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.detalle-tarifas div {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: var(--lavanda);
+  border-radius: 16px;
+}
+
+.detalle-tarifas dt {
+  color: var(--tinta-suave);
+}
+
+.detalle-tarifas dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* Reserva */
+.reserva {
+  margin-top: 3.5rem;
+  padding: 2rem;
+  background: #fff;
+  border: 1.5px solid var(--linea);
+  border-radius: 32px;
+}
+
+.reserva h2 {
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.reserva-columnas {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.reserva-panel {
+  padding: 1.5rem;
+  background: var(--lavanda);
+  border-radius: 24px;
+}
+
+.reserva-panel h3 {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.reserva-vacia {
+  margin: 0;
+}
+
+.reserva-confirmada p {
+  margin: 0 0 0.5rem;
+}
+
+/* Calendario */
+.calendario-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.calendario-encabezado h3 {
+  font-size: 1.5rem;
+}
+
+.calendario-encabezado h3::first-letter {
+  text-transform: uppercase;
+}
+
+.boton-icono {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+}
+
+.calendario-rejilla {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.35rem;
+}
+
+.calendario-semana {
+  padding-bottom: 0.25rem;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--tinta-suave);
+}
+
+.dia {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  font: inherit;
+  font-weight: 600;
+  color: var(--tinta);
+  background: #fff;
+  border: 1.5px solid var(--linea);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.dia:hover:not(:disabled):not([aria-pressed='true']) {
+  background: var(--lavanda);
+  border-color: var(--lavanda);
+}
+
+.dia:disabled {
+  cursor: not-allowed;
+}
+
+.dia-pasado {
+  color: #b5b2c9;
+  background: transparent;
+  border-color: transparent;
+}
+
+.dia-hoy {
+  box-shadow: inset 0 0 0 2px var(--tinta);
+}
+
+.dia-parcial::after {
+  content: '';
+  position: absolute;
+  bottom: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tinta);
+}
+
+.dia-ocupado {
+  color: var(--tinta-suave);
+  background: var(--linea);
+  border-color: var(--linea);
+  text-decoration: line-through;
+}
+
+.dia[aria-pressed='true'] {
+  color: #fff;
+  background: var(--tinta);
+  border-color: var(--tinta);
+}
+
+.dia[aria-pressed='true'].dia-parcial::after {
+  background: #fff;
+}
+
+.calendario-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  font-size: 0.9rem;
+  color: var(--tinta-suave);
+}
+
+.calendario-leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.leyenda-muestra {
+  position: relative;
+  width: 1.25rem;
+  height: 1.25rem;
+  background: #fff;
+  border: 1.5px solid var(--linea);
+  border-radius: 6px;
+}
+
+.leyenda-parcial::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--tinta);
+}
+
+.leyenda-ocupado {
+  background: var(--linea);
+}
+
+.leyenda-ocupado::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 50%;
+  height: 1.5px;
+  background: var(--tinta-suave);
+}
+
+.calendario-detalle {
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+  background: var(--fondo);
+  border: 1.5px solid var(--linea);
+  border-radius: 18px;
+}
+
+.calendario-detalle p {
+  margin: 0;
+}
+
+.calendario-detalle-titulo {
+  font-weight: 700;
+}
+
+.calendario-detalle-titulo::first-letter {
+  text-transform: uppercase;
+}
+
+.tramos {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+
+/* Formulario de reserva */
+.modalidades {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.modalidad {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+  font: inherit;
+  font-weight: 600;
+  color: var(--tinta);
+  background: #fff;
+  border: 1.5px solid var(--tinta);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.modalidad small {
+  font-weight: 400;
+  color: var(--tinta-suave);
+}
+
+.modalidad[aria-pressed='true'] {
+  color: #fff;
+  background: var(--tinta);
+}
+
+.modalidad[aria-pressed='true'] small {
+  color: var(--linea);
+}
+
+.campos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.campos label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.campos select {
+  font: inherit;
+  font-weight: 400;
+  color: var(--tinta);
+  padding: 0.6rem 0.8rem;
+  background: #fff;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+}
+
+.campos select:focus {
+  border-color: var(--tinta);
+}
+
+.resumen {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 1rem 1.25rem;
+  background: #fff;
+  border-radius: 18px;
+}
+
+.resumen div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.resumen dt {
+  color: var(--tinta-suave);
+}
+
+.resumen dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.resumen .resumen-total {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--linea);
+}
+
+.resumen-total dd {
+  font-size: 1.5rem;
+}
+
+.aviso {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+  background: #fff;
+  border-left: 4px solid var(--error);
+  border-radius: 8px;
+}
+
+.boton-ancho {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+
+.nota-zona {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+  color: var(--tinta-suave);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+  .dia,
+  .facilidades li,
+  .modalidad,
+  .galeria-miniatura {
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+}
+
+@media (max-width: 860px) {
+
+  .detalle-superior,
+  .reserva-columnas {
+    grid-template-columns: 1fr;
+  }
+
+  .reserva {
+    padding: 1.25rem;
+  }
+}

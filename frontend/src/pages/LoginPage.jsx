@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { login } from '../services/authService';
 import { useAuth } from '../context/useAuth';
+
 
 export default function LoginPage() {
     const [correo, setCorreo] = useState('');
@@ -11,6 +12,7 @@ export default function LoginPage() {
 
     const { iniciarSesion } = useAuth();
     const navigate = useNavigate();
+    const location = useLocation();
 
     const manejarEnvio = async (evento) => {
         evento.preventDefault();
@@ -19,7 +21,7 @@ export default function LoginPage() {
         try {
             const respuesta = await login(correo, password);
             iniciarSesion(respuesta.data.token, respuesta.data.usuario);
-            navigate('/');
+            navigate(location.state?.desde || '/');
         } catch (err) {
             setError(err.message);
         } finally {
