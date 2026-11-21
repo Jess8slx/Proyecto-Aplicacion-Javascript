@@ -70,7 +70,7 @@ export default function FormularioReserva({ espacio, dia, reservas, ahora, alCam
     }
 
     if (!dia) {
-        return <p className="reserva-vacia">Elegí un día en el calendario para ver horarios y calcular el precio.</p>;
+        return <p className="reserva-vacia">Elige un día en el calendario para ver horarios y calcular el precio.</p>;
     }
 
     const esPorHora = tipo === TIPO_HORA;

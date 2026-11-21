@@ -53,3 +53,27 @@ export function estadoDelDia(dia, reservas) {
 
     return msOcupados >= ventanaFin - ventanaInicio ? 'ocupado' : 'parcial';
 }
+
+const FORMATO_FECHA = /^\d{4}-\d{2}-\d{2}$/;
+
+// '2026-11-25' -> Date a medianoche local. Devuelve null si el texto no es una fecha real
+export function textoAFechaLocal(texto) {
+    if (typeof texto !== 'string' || !FORMATO_FECHA.test(texto)) return null;
+    const [anio, mes, dia] = texto.split('-').map(Number);
+    const fecha = new Date(anio, mes - 1, dia);
+    return fecha.getMonth() === mes - 1 ? fecha : null;
+}
+
+export function fechaATexto(fecha) {
+    const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+    const dia = String(fecha.getDate()).padStart(2, '0');
+    return `${fecha.getFullYear()}-${mes}-${dia}`;
+}
+
+// Dos días elegidos (ambos incluidos) -> rango en UTC desde el inicio del primero hasta el final del último
+export function rangoUTC(desdeTexto, hastaTexto) {
+    const desde = textoAFechaLocal(desdeTexto);
+    const hasta = textoAFechaLocal(hastaTexto);
+    if (!desde || !hasta || hasta < desde) return null;
+    return { desde: desde.toISOString(), hasta: sumarDias(hasta, 1).toISOString() };
+}

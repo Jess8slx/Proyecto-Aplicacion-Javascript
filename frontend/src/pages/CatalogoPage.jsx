@@ -1,98 +1,193 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
+import { ArrowRight } from 'lucide-react';
 import { listarEspacios } from '../services/espacioService';
-import EspacioCard from '../components/EspacioCard';
-import Paginacion from '../components/Paginacion';
+import { listarFacilidades } from '../services/facilidadService';
+import CarruselEspacios from '../components/CarruselEspacios';
+import FacilidadesSeccion from '../components/FacilidadesSeccion';
+import FiltrosEspacios from '../components/FiltrosEspacios';
+import Modalidades from '../components/Modalidades';
+import PreguntasFrecuentes from '../components/PreguntasFrecuentes';
 import QueOfrecemos from '../components/QueOfrecemos';
+import Seccion from '../components/Seccion';
+import SubNav from '../components/SubNav';
+import { useSeccionActiva } from '../hooks/useSeccionActiva';
+import { contarFiltros, filtrosAParams, leerFiltros } from '../utils/filtros';
+import { IDS_SECCIONES } from '../utils/secciones';
 import { TIPOS } from '../utils/tipos';
 
-const LIMITE = 3;
+const LIMITE = 4;
 
 export default function CatalogoPage() {
     const [params, setParams] = useSearchParams();
     const { hash } = useLocation();
+    const seccionActiva = useSeccionActiva(IDS_SECCIONES);
+
+    const consulta = params.toString();
+    const filtros = leerFiltros(params);
+    const claveFiltros = filtrosAParams(filtros).toString();
+    const hayFiltros = contarFiltros(filtros) > 0;
     const pagina = Math.max(parseInt(params.get('page')) || 1, 1);
 
-    const [resultado, setResultado] = useState({ pagina: null, espacios: [], meta: null, error: '' });
+    // paginas guarda cada grupo ya cargado: { 1: [...], 2: [...] }
+    const [estado, setEstado] = useState({ clave: null, paginas: {}, meta: null, error: '' });
+    const [catalogo, setCatalogo] = useState([]);
 
     useEffect(() => {
         let cancelado = false;
+        const actuales = new URLSearchParams(consulta);
+        const filtrosActuales = leerFiltros(actuales);
+        const clave = filtrosAParams(filtrosActuales).toString();
+        const numero = Math.max(parseInt(actuales.get('page')) || 1, 1);
 
-        listarEspacios(pagina, LIMITE)
-            .then((respuesta) => {
+        const traer = (n) =>
+            listarEspacios(n, LIMITE, filtrosActuales).then((respuesta) => {
                 if (!cancelado) {
-                    setResultado({ pagina, espacios: respuesta.data, meta: respuesta.meta, error: '' });
+                    setEstado((previo) => ({
+                        clave,
+                        paginas: { ...(previo.clave === clave ? previo.paginas : {}), [n]: respuesta.data },
+                        meta: respuesta.meta,
+                        error: ''
+                    }));
                 }
+                return respuesta;
+            });
+
+        traer(numero)
+            .then((respuesta) => {
+                // Deja listo el siguiente grupo para que el deslizamiento no espere al servidor
+                if (!cancelado && numero < respuesta.meta.totalPages) traer(numero + 1).catch(() => { });
             })
             .catch((err) => {
-                if (!cancelado) {
-                    setResultado({ pagina, espacios: [], meta: null, error: err.message });
-                }
+                if (!cancelado) setEstado({ clave, paginas: {}, meta: null, error: err.message });
             });
 
         return () => {
             cancelado = true;
         };
-    }, [pagina]);
+    }, [consulta]);
+
+    useEffect(() => {
+        let cancelado = false;
+
+        listarFacilidades()
+            .then((respuesta) => {
+                if (!cancelado) setCatalogo(respuesta.data);
+            })
+            .catch(() => { });
+
+        return () => {
+            cancelado = true;
+        };
+    }, []);
 
     useEffect(() => {
         if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
     }, [hash]);
 
-    const cargando = resultado.pagina !== pagina;
+    const buscando = estado.clave !== claveFiltros;
+    const total = estado.meta?.total ?? 0;
 
-    const cambiarPagina = (nueva) => {
-        setParams({ page: nueva });
-        document.getElementById('espacios')?.scrollIntoView();
+    const aplicarFiltros = (nuevos) => {
+        setParams(filtrosAParams(nuevos));
+        document.getElementById('listado')?.scrollIntoView();
     };
 
+    const limpiarFiltros = () => setParams({});
+
+    const cambiarPagina = (nueva) => {
+        const siguientes = new URLSearchParams(params);
+        siguientes.set('page', nueva);
+        setParams(siguientes);
+    };
+
+    let resumen = 'Buscando espacios...';
+    if (!buscando) {
+        resumen = estado.error
+            ? ''
+            : `${total} ${total === 1 ? 'espacio' : 'espacios'}${hayFiltros ? ' con esos filtros' : ''}`;
+    }
+
     return (
-        <main className="contenido">
-            <section className="portada">
-                <div>
-                    <h1>Reservá un lugar para trabajar</h1>
-                    <p className="portada-subtitulo">Oficinas, salas y áreas comunes, por hora o por día.</p>
-                    <a href="#espacios" className="boton">Ver espacios</a>
-                </div>
-                <div>
-                    <ul className="tipos">
-                        {TIPOS.map((tipo) => (
-                            <li key={tipo.clave} className={`tono-${tipo.tono}`}>
-                                <span className="muestra" aria-hidden="true" />
-                                {tipo.plural}
-                            </li>
-                        ))}
-                    </ul>
-                    <p className="portada-nota">El color de cada tarjeta indica el tipo de espacio.</p>
-                </div>
-            </section>
-
-            <section id="espacios" className="seccion-espacios">
-                <h2>Espacios disponibles</h2>
-
-                {cargando && <p>Cargando espacios...</p>}
-                {!cargando && resultado.error && <p role="alert">{resultado.error}</p>}
-                {!cargando && !resultado.error && resultado.espacios.length === 0 && (
-                    <p>No hay espacios en esta página. <Link to="/">Volver al inicio del catálogo</Link></p>
-                )}
-
-                {!cargando && resultado.espacios.length > 0 && (
-                    <>
-                        <div className="rejilla">
-                            {resultado.espacios.map((espacio) => (
-                                <EspacioCard key={espacio.id_espacio} espacio={espacio} />
-                            ))}
+        <main>
+            <section className="hero">
+                <div className="hero-interior">
+                    <div>
+                        <h1>Reservá un lugar para trabajar</h1>
+                        <p className="hero-subtitulo">Oficinas, salas y áreas comunes, por hora o por día.</p>
+                        <div className="hero-acciones">
+                            <a href="#espacios" className="boton boton-grande">
+                                Ver espacios <ArrowRight size={18} aria-hidden="true" />
+                            </a>
+                            <a href="#modalidades" className="boton boton-grande boton-secundario">Cómo funciona</a>
                         </div>
-                        <Paginacion
-                            pagina={resultado.meta.page}
-                            totalPaginas={resultado.meta.totalPages}
-                            alCambiar={cambiarPagina}
-                        />
-                    </>
-                )}
+                    </div>
+                    <div className="hero-tarjeta">
+                        <h2>Elegí según cómo trabajás</h2>
+                        <ul className="tipos">
+                            {TIPOS.map((tipo) => (
+                                <li key={tipo.clave} className={`tono-${tipo.tono}`}>
+                                    <span className="muestra" aria-hidden="true" />
+                                    {tipo.plural}
+                                </li>
+                            ))}
+                        </ul>
+                        <p className="portada-nota">El color de cada tarjeta indica el tipo de espacio.</p>
+                    </div>
+                </div>
             </section>
+
+            <SubNav activa={seccionActiva} />
 
             <QueOfrecemos />
+
+            <Seccion
+                id="espacios"
+                numero="02"
+                etiqueta="Espacios"
+                titulo="Espacios disponibles"
+                descripcion="Encuentra el que se ajuste a tu equipo, tu presupuesto y tu calendario."
+                variante="suave"
+            >
+                <FiltrosEspacios
+                    key={claveFiltros}
+                    resumen={resumen}
+                    aplicados={filtros}
+                    facilidades={catalogo}
+                    alAplicar={aplicarFiltros}
+                    alLimpiar={limpiarFiltros}
+                />
+
+                {!buscando && estado.error && <p role="alert">{estado.error}</p>}
+
+                {!buscando && !estado.error && total === 0 && (
+                    <div className="catalogo-vacio">
+                        <p>
+                            {hayFiltros
+                                ? 'Ningún espacio cumple con esos filtros. Prueba con otro período o quita alguna facilidad.'
+                                : 'Todavía no hay espacios publicados.'}
+                        </p>
+                        {hayFiltros && (
+                            <button type="button" className="boton boton-secundario" onClick={limpiarFiltros}>
+                                Limpiar filtros
+                            </button>
+                        )}
+                    </div>
+                )}
+
+                {!buscando && !estado.error && total > 0 && (
+                    <CarruselEspacios
+                        paginas={estado.paginas}
+                        totalPaginas={estado.meta.totalPages}
+                        pagina={pagina}
+                        alCambiar={cambiarPagina}
+                    />
+                )}
+            </Seccion>
+
+            <Modalidades />
+            <FacilidadesSeccion facilidades={catalogo} />
+            <PreguntasFrecuentes />
         </main>
     );
 }

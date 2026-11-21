@@ -46,7 +46,7 @@ export default function LoginPage() {
                     {cargando ? 'Ingresando...' : 'Ingresar'}
                 </button>
             </form>
-            <p>¿No tenés cuenta? <Link to="/registro">Registrate</Link></p>
+            <p className="auth-alterno" > ¿No tienes cuenta? <Link to="/registro">Registrate</Link></p>
         </main>
     );
 }

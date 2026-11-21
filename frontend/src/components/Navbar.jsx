@@ -1,45 +1,26 @@
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { useAuth } from '../context/useAuth';
-
-const irA = (id) => () => document.getElementById(id)?.scrollIntoView();
+import Logo from './Logo';
+import MenuCuenta from './MenuCuenta';
 
 export default function Navbar() {
-    const { estaAutenticado, usuario, cerrarSesion } = useAuth();
-    const navigate = useNavigate();
-
-    const salir = () => {
-        cerrarSesion();
-        navigate('/');
-    };
+    const { estaAutenticado } = useAuth();
 
     return (
-        <header className="cabecera">
-            <div className="cabecera-interior">
-                <Link to="/" className="marca">Coworking</Link>
-                <nav className="navegacion" aria-label="Principal">
-                    <Link to="/" className="enlace-nav" onClick={() => window.scrollTo({ top: 0 })}>
-                        Inicio
-                    </Link>
-                    <Link to="/#espacios" className="enlace-nav" onClick={irA('espacios')}>
-                        Espacios
-                    </Link>
-                    <Link to="/#ofrecemos" className="enlace-nav" onClick={irA('ofrecemos')}>
-                        Qué ofrecemos
-                    </Link>
+        <header className="encabezado">
+            <div className="encabezado-interior">
+                <Link to="/" className="marca">
+                    <Logo />
+                    Coworking
+                </Link>
+
+                <div className="encabezado-acciones">
                     {estaAutenticado ? (
-                        <>
-                            <span className="saludo">Hola, {usuario.nombre}</span>
-                            <button type="button" className="boton boton-secundario" onClick={salir}>
-                                Cerrar sesión
-                            </button>
-                        </>
+                        <MenuCuenta />
                     ) : (
-                        <>
-                            <Link to="/login" className="enlace-nav">Iniciar sesión</Link>
-                            <Link to="/registro" className="boton">Crear cuenta</Link>
-                        </>
+                        <Link to="/login" className="boton">Iniciar sesión</Link>
                     )}
-                </nav>
+                </div>
             </div>
         </header>
     );

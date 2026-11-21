@@ -1,4 +1,5 @@
 import { Building2, Clock, Coffee, Receipt, ShieldCheck, Wifi } from 'lucide-react';
+import Seccion from './Seccion';
 
 const SERVICIOS = [
     {
@@ -35,8 +36,14 @@ const SERVICIOS = [
 
 export default function QueOfrecemos() {
     return (
-        <section id="ofrecemos" className="seccion-ofrecemos">
-            <h2>Qué ofrecemos</h2>
+        <Seccion
+            id="ofrecemos"
+            numero="01"
+            etiqueta="Qué ofrecemos"
+            titulo="Un lugar pensado para trabajar"
+            descripcion="Reserva en minutos y sabes exactamente qué estás contratando."
+            variante="blanca"
+        >
             <ul className="beneficios">
                 {SERVICIOS.map(({ icono: Icono, titulo, texto }) => (
                     <li key={titulo} className="beneficio">
@@ -48,6 +55,6 @@ export default function QueOfrecemos() {
                     </li>
                 ))}
             </ul>
-        </section>
+        </Seccion>
     );
 }
