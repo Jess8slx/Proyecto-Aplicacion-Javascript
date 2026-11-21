@@ -25,9 +25,15 @@ class ReservaController {
         const reserva = await reservaService.cancelar(req.params.id, req.usuario);
         res.json({ success: true, data: reserva });
     }
+
     async ocupacion(req, res) {
         const ocupacion = await reservaService.ocupacion(req.params.id, req.query.desde, req.query.hasta);
         res.json({ success: true, data: ocupacion });
+    }
+
+    async estadisticas(req, res) {
+        const datos = await reservaService.estadisticas(req.query.desde, req.query.hasta);
+        res.json({ success: true, data: datos });
     }
 }
 
