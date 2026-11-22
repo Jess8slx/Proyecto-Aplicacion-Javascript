@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { SlidersHorizontal } from 'lucide-react';
 import { fechaATexto } from '../utils/fechas';
 import { FILTROS_VACIOS, contarFiltros } from '../utils/filtros';
 import { Check, SlidersHorizontal } from 'lucide-react';

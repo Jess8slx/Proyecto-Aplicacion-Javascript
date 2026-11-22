@@ -40,7 +40,7 @@ export default function QueOfrecemos() {
             id="ofrecemos"
             numero="01"
             etiqueta="Qué ofrecemos"
-            titulo="Un lugar pensado para trabajar"
+            titulo="Un lugar pensado para trabajar sin distracciones"
             descripcion="Reserva en minutos y sabes exactamente qué estás contratando."
             variante="blanca"
         >

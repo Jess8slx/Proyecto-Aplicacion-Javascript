@@ -38,9 +38,9 @@ export default function Modalidades() {
             descripcion="Cada espacio indica si se puede reservar por hora, como day pass o de las dos formas."
             variante="pastel"
         >
-            <div className="modalidades">
+            <div className="modalidades-lista">
                 {MODALIDADES.map(({ clave, icono: Icono, titulo, texto, puntos }) => (
-                    <article key={clave} className="modalidad">
+                    <article key={clave} className="modalidad-tarjeta">
                         <span className="beneficio-icono"><Icono size={26} strokeWidth={1.75} aria-hidden="true" /></span>
                         <h3>{titulo}</h3>
                         <p>{texto}</p>

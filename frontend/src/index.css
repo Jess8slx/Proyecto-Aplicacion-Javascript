@@ -1,22 +1,76 @@
 @import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&family=Outfit:wght@500;600;700&display=swap');
 
+/* ==========================================================================
+   ÍNDICE
+   01. Variables, base y animaciones compartidas
+   02. Colores por tipo de espacio
+   03. Utilidades de layout
+   04. Botones
+   05. Encabezado y menú de cuenta
+   06. Barra de secciones (subnav)
+   07. Portada (hero)
+   08. Secciones a todo el ancho (molde común)
+   09. Sección "Qué ofrecemos"
+   10. Sección "Espacios": barra y filtros
+   11. Sección "Espacios": tarjetas
+   12. Sección "Espacios": carrusel
+   13. Sección "Modalidades"
+   14. Sección "Facilidades"
+   15. Sección "Q&A"
+   16. Página de detalle del espacio
+   17. Reserva: calendario y formulario (página de detalle)
+   18. Mis reservas
+   19. Login, registro y perfil
+   20. Movimiento reducido (accesibilidad)
+   ========================================================================== */
+
+
+/* ==========================================================================
+   01. VARIABLES, BASE Y ANIMACIONES COMPARTIDAS
+   ========================================================================== */
 :root {
+  /* Colores de texto y fondos */
   --fondo: #fbfaff;
+  --fondo-suave: #f5f2fd;
   --tinta: #1f1b3a;
   --tinta-suave: #55527a;
   --linea: #e6e2f4;
+  --error: #a12622;
+
+  /* Pasteles (también son los colores de cada tipo de espacio) */
   --lavanda: #d9d2f5;
   --celeste: #cde6f7;
   --menta: #cfebdd;
   --durazno: #ffd9c7;
   --rosa: #f7d3e3;
-  --error: #a12622;
+
+  /* Tipografías */
   --fuente-titulo: 'Outfit', 'Segoe UI', sans-serif;
   --fuente-texto: 'Nunito Sans', 'Segoe UI', sans-serif;
+
+  /* Medidas del layout */
+  --alto-encabezado: 72px;
+  --alto-subnav: 56px;
+  --margen-lateral: clamp(1.25rem, 4vw, 4rem);
+
+  /* Degradado de líneas y etiquetas */
+  --degradado: linear-gradient(90deg, #ff9f87 0%, #c79bf0 35%, #7cc4ee 70%, #8fd7bd 100%);
+
+  /* Fondo pastel (public/fondo-planes.avif). Si falta, se ve el degradado de respaldo */
+  --fondo-planes:
+    url('/fondo-planes.avif'),
+    radial-gradient(55% 60% at 8% 0%, #e9f5f1, transparent),
+    radial-gradient(45% 55% at 50% 0%, #ffcfc2, transparent),
+    radial-gradient(50% 60% at 100% 0%, #e4cfec, transparent),
+    linear-gradient(180deg, #f3e6dd 0%, #a8d0e2 100%);
 }
 
 * {
   box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -51,7 +105,19 @@ a {
   outline-offset: 3px;
 }
 
-/* Color de cada tipo de espacio */
+/* Entrada suave: menú de cuenta y respuestas del Q&A */
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+
+/* ==========================================================================
+   02. COLORES POR TIPO DE ESPACIO
+   Cada tipo define --tono; tarjetas, chips y muestras lo leen.
+   ========================================================================== */
 .tono-lavanda {
   --tono: var(--lavanda);
 }
@@ -72,1108 +138,113 @@ a {
   --tono: var(--rosa);
 }
 
+
+/* ==========================================================================
+   03. UTILIDADES DE LAYOUT
+   ========================================================================== */
+
+/* Contenedor centrado de las páginas internas (detalle, mis reservas, perfil) */
 .contenido {
   max-width: 1120px;
   margin: 0 auto;
   padding: 0 1.25rem;
 }
 
-
-/* Catálogo */
-
-
-.rejilla {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 1.25rem;
-  padding-bottom: 2rem;
-}
-
-.tarjeta {
-  display: flex;
-  flex-direction: column;
-  padding: 0.75rem;
-  border-radius: 28px;
-  background: var(--tono);
-}
-
-.tarjeta:hover {
-  box-shadow: 0 0 0 2px var(--tinta);
-}
-
-.tarjeta-foto {
-  position: relative;
-  aspect-ratio: 5 / 4;
-  border-radius: 20px;
+/* Texto solo para lectores de pantalla */
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.55);
-}
-
-.tarjeta-foto img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.sin-foto {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  color: var(--tinta-suave);
-}
-
-.tarjeta-info {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  gap: 0.6rem;
-  padding: 1rem 0.5rem 0.5rem;
-}
-
-.tarjeta-info h3 {
-  font-size: 1.6rem;
-}
-
-.tarjeta-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--tinta-suave);
-}
-
-.tarjeta-tipo {
-  padding: 0.15rem 0.75rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.7);
-  color: var(--tinta);
-  font-weight: 600;
-  font-size: 0.9rem;
-}
-
-.tarifas {
-  display: grid;
-  gap: 0.25rem;
-  margin: auto 0 0;
-  padding-top: 0.75rem;
-  border-top: 1px solid rgba(31, 27, 58, 0.2);
-}
-
-.tarifas div {
-  display: flex;
-  justify-content: space-between;
-}
-
-.tarifas dt {
-  color: var(--tinta-suave);
-}
-
-.tarifas dd {
-  margin: 0;
-  font-weight: 600;
-}
-
-.puntos {
-  position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
-  display: flex;
-  gap: 0.4rem;
-}
-
-.punto {
-  position: relative;
-  width: 10px;
-  height: 10px;
-  padding: 0;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
   border: 0;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.65);
-  box-shadow: 0 0 0 1px rgba(31, 27, 58, 0.3);
-  cursor: pointer;
 }
 
-.punto::before {
-  content: '';
-  position: absolute;
-  inset: -8px;
-}
 
-.punto[aria-current='true'] {
-  width: 22px;
-  background: #fff;
-}
-
-.punto:focus-visible {
-  outline-color: #fff;
-}
-
-.paginacion {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  padding-bottom: 3rem;
-}
-
-.paginacion .boton {
-  min-width: 2.5rem;
-}
-
-/* Qué ofrecemos */
-.seccion-ofrecemos {
-  padding-top: 3rem;
-  padding-bottom: 4rem;
-  scroll-margin-top: 1rem;
-}
-
-.seccion-ofrecemos h2 {
-  font-size: 2.25rem;
-  margin-bottom: 1.5rem;
-}
-
-.beneficios {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 1.25rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.beneficio {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  padding: 1.5rem;
-  background: #fff;
-  border: 1.5px solid var(--linea);
-  border-radius: 24px;
-}
-
-.beneficio h3 {
-  font-size: 1.25rem;
-}
-
-.beneficio p {
-  margin: 0;
-  color: var(--tinta-suave);
-}
-
-.beneficio-icono {
-  display: grid;
-  place-items: center;
-  width: 3.25rem;
-  height: 3.25rem;
-  margin-bottom: 0.4rem;
-  border-radius: 50%;
-  background: var(--lavanda);
-  color: var(--tinta);
-}
-
-.beneficio:hover {
-  background: var(--lavanda);
-  border-color: var(--lavanda);
-}
-
-.beneficio:hover p {
-  color: var(--tinta);
-}
-
-.beneficio:hover .beneficio-icono {
-  background: var(--tinta);
-  color: #fff;
-}
-
-/* Login y registro */
-.pagina-formulario {
-  width: min(440px, calc(100% - 2.5rem));
-  margin: 1.5rem auto 3rem;
-  padding: 2rem;
-  background: var(--lavanda);
-  border-radius: 32px;
-}
-
-.pagina-formulario h1 {
-  font-size: 2.25rem;
-}
-
-.pagina-formulario form {
-  display: grid;
-  gap: 1rem;
-  margin: 1.5rem 0;
-}
-
-.pagina-formulario label {
-  display: grid;
-  gap: 0.25rem;
-  font-weight: 600;
-}
-
-.pagina-formulario input {
-  font: inherit;
-  font-weight: 400;
-  color: var(--tinta);
-  padding: 0.65rem 0.9rem;
-  border: 1.5px solid transparent;
-  border-radius: 14px;
-  background: #fff;
-}
-
-.pagina-formulario input:focus {
-  border-color: var(--tinta);
-}
-
-/* Movimiento: solo si la persona no pidió reducirlo */
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
-
-  .boton,
-  .enlace-nav,
-  .tipos li,
-  .beneficio,
-  .beneficio-icono {
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-  }
-
-  .tarjeta {
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
-  }
-
-  .tarjeta-foto img {
-    transition: transform 0.5s ease;
-  }
-
-  .tarjeta:hover {
-    transform: translateY(-4px);
-  }
-
-  .tarjeta:hover .tarjeta-foto img {
-    transform: scale(1.05);
-  }
-}
-
-@media (max-width: 760px) {
-  .portada {
-    grid-template-columns: 1fr;
-    padding: 1.75rem;
-  }
-}
-
-/* La tarjeta entera es clicable a través del enlace del nombre */
-.tarjeta {
-  position: relative;
-}
-
-.tarjeta-info h3 a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.tarjeta-info h3 a::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 28px;
-}
-
-.tarjeta-info h3 a:focus-visible {
-  outline: none;
-}
-
-.tarjeta:has(h3 a:focus-visible) {
-  box-shadow: 0 0 0 3px var(--tinta);
-}
-
-.puntos {
-  z-index: 1;
-}
-
-/* Detalle del espacio */
-.detalle {
-  padding-bottom: 4rem;
-}
-
-.volver {
+/* ==========================================================================
+   04. BOTONES
+   .boton (oscuro) · .boton-secundario (contorno) · .boton-grande · .boton-ancho
+   .boton-icono (cuadrado, para flechas del calendario)
+   ========================================================================== */
+.boton {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  margin: 1.5rem 0 1rem;
-  color: var(--tinta);
+  justify-content: center;
+  gap: 0.5rem;
+  font: inherit;
   font-weight: 600;
   text-decoration: none;
-}
-
-.volver:hover {
-  text-decoration: underline;
-}
-
-.detalle-superior {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 2rem;
-  align-items: start;
-}
-
-.galeria-principal {
-  aspect-ratio: 4 / 3;
-  border-radius: 28px;
-  overflow: hidden;
-  background: var(--lavanda);
-}
-
-.galeria-principal img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.galeria-miniaturas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-}
-
-.galeria-miniatura {
-  width: 72px;
-  height: 54px;
-  padding: 0;
-  border: 2px solid transparent;
-  border-radius: 12px;
-  overflow: hidden;
-  background: none;
+  padding: 0.65rem 1.4rem;
+  border: 1.5px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--tinta);
+  color: #fff;
   cursor: pointer;
+  transition: transform 0.2s, background 0.2s, box-shadow 0.2s, color 0.2s, border-color 0.2s;
 }
 
-.galeria-miniatura img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.boton svg {
+  transition: transform 0.2s;
 }
 
-.galeria-miniatura[aria-current='true'] {
+.boton:hover:not(:disabled) {
+  background: #35306a;
+  border-color: #35306a;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px -10px rgba(31, 27, 58, 0.55);
+}
+
+.boton:hover:not(:disabled) svg {
+  transform: translateX(3px);
+}
+
+.boton:active:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+}
+
+.boton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.boton-secundario {
+  background: transparent;
+  color: var(--tinta);
+}
+
+.boton-secundario:hover:not(:disabled) {
+  background: var(--lavanda);
   border-color: var(--tinta);
+  color: var(--tinta);
 }
 
-.detalle-info {
+.boton-grande {
+  padding: 0.9rem 1.9rem;
+  font-size: 1.05rem;
+}
+
+.boton-ancho {
   display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  width: 100%;
 }
 
-.detalle-info h1 {
-  font-size: clamp(2rem, 4.5vw, 3rem);
-}
-
-.detalle-info p {
-  margin: 0;
-}
-
-.detalle-capacidad {
-  color: var(--tinta-suave);
-}
-
-.etiqueta-tipo {
-  align-self: flex-start;
-  padding: 0.25rem 0.9rem;
-  border-radius: 999px;
-  background: var(--tono);
-  font-weight: 600;
-  font-size: 0.9rem;
-}
-
-.subtitulo {
-  font-size: 1.35rem;
-  margin-top: 0.75rem;
-}
-
-.facilidades {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.facilidades li {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.4rem 0.9rem 0.4rem 0.7rem;
-  background: #fff;
-  border: 1.5px solid var(--linea);
-  border-radius: 999px;
-  font-weight: 600;
-}
-
-.facilidades li:hover {
-  background: var(--lavanda);
-  border-color: var(--lavanda);
-}
-
-.detalle-tarifas {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0;
-}
-
-.detalle-tarifas div {
-  display: flex;
-  justify-content: space-between;
-  padding: 0.75rem 1rem;
-  background: var(--lavanda);
-  border-radius: 16px;
-}
-
-.detalle-tarifas dt {
-  color: var(--tinta-suave);
-}
-
-.detalle-tarifas dd {
-  margin: 0;
-  font-weight: 700;
-}
-
-/* Reserva */
-.reserva {
-  margin-top: 3.5rem;
-  padding: 2rem;
-  background: #fff;
-  border: 1.5px solid var(--linea);
-  border-radius: 32px;
-}
-
-.reserva h2 {
-  font-size: 2rem;
-  margin-bottom: 1.5rem;
-}
-
-.reserva-columnas {
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  gap: 2rem;
-  align-items: start;
-}
-
-.reserva-panel {
-  padding: 1.5rem;
-  background: var(--lavanda);
-  border-radius: 24px;
-}
-
-.reserva-panel h3 {
-  font-size: 1.5rem;
-  margin-bottom: 1rem;
-}
-
-.reserva-vacia {
-  margin: 0;
-}
-
-.reserva-confirmada p {
-  margin: 0 0 0.5rem;
-}
-
-/* Calendario */
-.calendario-encabezado {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 1rem;
-}
-
-.calendario-encabezado h3 {
-  font-size: 1.5rem;
-}
-
-.calendario-encabezado h3::first-letter {
-  text-transform: uppercase;
-}
-
+/* Va después de .boton para que su padding 0 no sea pisado */
 .boton-icono {
-  display: inline-grid;
-  place-items: center;
   width: 2.5rem;
   height: 2.5rem;
   padding: 0;
 }
 
-.calendario-rejilla {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 0.35rem;
-}
 
-.calendario-semana {
-  padding-bottom: 0.25rem;
-  text-align: center;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--tinta-suave);
-}
-
-.dia {
-  position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  font: inherit;
-  font-weight: 600;
-  color: var(--tinta);
-  background: #fff;
-  border: 1.5px solid var(--linea);
-  border-radius: 14px;
-  cursor: pointer;
-}
-
-.dia:hover:not(:disabled):not([aria-pressed='true']) {
-  background: var(--lavanda);
-  border-color: var(--lavanda);
-}
-
-.dia:disabled {
-  cursor: not-allowed;
-}
-
-.dia-pasado {
-  color: #b5b2c9;
-  background: transparent;
-  border-color: transparent;
-}
-
-.dia-hoy {
-  box-shadow: inset 0 0 0 2px var(--tinta);
-}
-
-.dia-parcial::after {
-  content: '';
-  position: absolute;
-  bottom: 7px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--tinta);
-}
-
-.dia-ocupado {
-  color: var(--tinta-suave);
-  background: var(--linea);
-  border-color: var(--linea);
-  text-decoration: line-through;
-}
-
-.dia[aria-pressed='true'] {
-  color: #fff;
-  background: var(--tinta);
-  border-color: var(--tinta);
-}
-
-.dia[aria-pressed='true'].dia-parcial::after {
-  background: #fff;
-}
-
-.calendario-leyenda {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  list-style: none;
-  margin: 1rem 0 0;
-  padding: 0;
-  font-size: 0.9rem;
-  color: var(--tinta-suave);
-}
-
-.calendario-leyenda li {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.leyenda-muestra {
-  position: relative;
-  width: 1.25rem;
-  height: 1.25rem;
-  background: #fff;
-  border: 1.5px solid var(--linea);
-  border-radius: 6px;
-}
-
-.leyenda-parcial::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 3px;
-  width: 5px;
-  height: 5px;
-  margin-left: -2.5px;
-  border-radius: 50%;
-  background: var(--tinta);
-}
-
-.leyenda-ocupado {
-  background: var(--linea);
-}
-
-.leyenda-ocupado::after {
-  content: '';
-  position: absolute;
-  left: 2px;
-  right: 2px;
-  top: 50%;
-  height: 1.5px;
-  background: var(--tinta-suave);
-}
-
-.calendario-detalle {
-  margin-top: 1.25rem;
-  padding: 1rem 1.25rem;
-  background: var(--fondo);
-  border: 1.5px solid var(--linea);
-  border-radius: 18px;
-}
-
-.calendario-detalle p {
-  margin: 0;
-}
-
-.calendario-detalle-titulo {
-  font-weight: 700;
-}
-
-.calendario-detalle-titulo::first-letter {
-  text-transform: uppercase;
-}
-
-.tramos {
-  margin: 0.4rem 0 0;
-  padding-left: 1.1rem;
-}
-
-/* Formulario de reserva */
-.modalidades {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-}
-
-.modalidad {
-  display: grid;
-  gap: 0.1rem;
-  padding: 0.6rem 0.9rem;
-  text-align: left;
-  font: inherit;
-  font-weight: 600;
-  color: var(--tinta);
-  background: #fff;
-  border: 1.5px solid var(--tinta);
-  border-radius: 14px;
-  cursor: pointer;
-}
-
-.modalidad small {
-  font-weight: 400;
-  color: var(--tinta-suave);
-}
-
-.modalidad[aria-pressed='true'] {
-  color: #fff;
-  background: var(--tinta);
-}
-
-.modalidad[aria-pressed='true'] small {
-  color: var(--linea);
-}
-
-.campos {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-}
-
-.campos label {
-  display: grid;
-  gap: 0.25rem;
-  font-weight: 600;
-}
-
-.campos select {
-  font: inherit;
-  font-weight: 400;
-  color: var(--tinta);
-  padding: 0.6rem 0.8rem;
-  background: #fff;
-  border: 1.5px solid transparent;
-  border-radius: 14px;
-}
-
-.campos select:focus {
-  border-color: var(--tinta);
-}
-
-.resumen {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0 0 1rem;
-  padding: 1rem 1.25rem;
-  background: #fff;
-  border-radius: 18px;
-}
-
-.resumen div {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.resumen dt {
-  color: var(--tinta-suave);
-}
-
-.resumen dd {
-  margin: 0;
-  font-weight: 600;
-  text-align: right;
-}
-
-.resumen .resumen-total {
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--linea);
-}
-
-.resumen-total dd {
-  font-size: 1.5rem;
-}
-
-.aviso {
-  margin: 0 0 1rem;
-  padding: 0.6rem 0.9rem;
-  background: #fff;
-  border-left: 4px solid var(--error);
-  border-radius: 8px;
-}
-
-.boton-ancho {
-  display: block;
-  width: 100%;
-  text-align: center;
-}
-
-.nota-zona {
-  margin: 0.75rem 0 0;
-  font-size: 0.9rem;
-  color: var(--tinta-suave);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-
-  .dia,
-  .facilidades li,
-  .modalidad,
-  .galeria-miniatura {
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-  }
-}
-
-@media (max-width: 860px) {
-
-  .detalle-superior,
-  .reserva-columnas {
-    grid-template-columns: 1fr;
-  }
-
-  .reserva {
-    padding: 1.25rem;
-  }
-}
-
-/* Enlace de la página actual en la barra */
-.enlace-nav[aria-current='page'] {
-  background: var(--lavanda);
-}
-
-/* Catálogo con filtros */
-.catalogo-layout {
-  display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
-  gap: 2rem;
-  align-items: start;
-}
-
-.catalogo-filtros {
-  position: sticky;
-  top: 1rem;
-}
-
-.catalogo-conteo {
-  margin: 0 0 1rem;
-  color: var(--tinta-suave);
-}
-
-.catalogo-vacio {
-  padding: 1.5rem;
-  background: #fff;
-  border: 1.5px solid var(--linea);
-  border-radius: 24px;
-}
-
-.catalogo-vacio p {
-  margin: 0 0 1rem;
-}
-
-.filtros {
-  padding: 1.25rem;
-  background: #fff;
-  border: 1.5px solid var(--linea);
-  border-radius: 24px;
-}
-
-.filtros summary {
-  font-family: var(--fuente-titulo);
-  font-weight: 600;
-  font-size: 1.25rem;
-  cursor: pointer;
-}
-
-.filtros[open] summary {
-  margin-bottom: 1rem;
-}
-
-.filtros-formulario {
-  display: grid;
-  gap: 1.1rem;
-}
-
-.filtro-campo {
-  display: grid;
-  gap: 0.25rem;
-  font-weight: 600;
-}
-
-.filtro-grupo {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-
-.filtro-grupo legend {
-  padding: 0;
-  margin-bottom: 0.5rem;
-  font-weight: 600;
-}
-
-.filtro-par {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-}
-
-.filtro-par label {
-  display: grid;
-  gap: 0.25rem;
-  font-size: 0.9rem;
-  color: var(--tinta-suave);
-}
-
-.filtro-ayuda {
-  margin: 0.5rem 0 0;
-  font-size: 0.85rem;
-  color: var(--tinta-suave);
-}
-
-.filtro-opciones {
-  display: grid;
-  gap: 0.4rem;
-}
-
-.filtro-opcion {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.filtro-opcion input {
-  width: 1.1rem;
-  height: 1.1rem;
-  accent-color: var(--tinta);
-}
-
-.filtros input:not([type='checkbox']),
-.filtros select {
-  width: 100%;
-  padding: 0.55rem 0.75rem;
-  font: inherit;
-  font-weight: 400;
-  color: var(--tinta);
-  background: var(--fondo);
-  border: 1.5px solid var(--linea);
-  border-radius: 12px;
-}
-
-.filtros input:not([type='checkbox']):focus,
-.filtros select:focus {
-  border-color: var(--tinta);
-}
-
-.filtros-acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-/* Mis reservas */
-.pagina-reservas {
-  padding-bottom: 4rem;
-}
-
-.pagina-reservas h1 {
-  padding-top: 2rem;
-  font-size: clamp(2rem, 4.5vw, 3rem);
-}
-
-.pagina-reservas h2 {
-  margin: 2.5rem 0 1rem;
-  font-size: 1.75rem;
-}
-
-.lista-reservas {
-  display: grid;
-  gap: 0.75rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.reserva-fila {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  align-items: center;
-  gap: 0.5rem 1.5rem;
-  padding: 1rem 1.25rem;
-  background: #fff;
-  border: 1.5px solid var(--linea);
-  border-radius: 20px;
-}
-
-.reserva-fila h3 {
-  font-size: 1.25rem;
-}
-
-.reserva-fila p {
-  margin: 0.15rem 0 0;
-  color: var(--tinta-suave);
-}
-
-.reserva-total {
-  font-weight: 700;
-}
-
-.reserva-estado {
-  font-weight: 600;
-  color: var(--tinta-suave);
-}
-
-.reserva-cancelada {
-  background: transparent;
-}
-
-.reserva-cancelada h3,
-.reserva-cancelada p {
-  text-decoration: line-through;
-  color: var(--tinta-suave);
-}
-
-.reserva-confirmar {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  background: var(--lavanda);
-  border-radius: 14px;
-}
-
-.reserva-confirmar p {
-  flex: 1 1 16rem;
-  margin: 0;
-  color: var(--tinta);
-}
-
-.mensaje-ok {
-  margin: 1rem 0 0;
-  padding: 0.6rem 0.9rem;
-  background: var(--menta);
-  border-radius: 12px;
-}
-
-.pagina-aviso {
-  padding-top: 3rem;
-  padding-bottom: 3rem;
-}
-
-.pagina-aviso p {
-  margin: 0.75rem 0 1.5rem;
-}
-
-@media (max-width: 959px) {
-  .catalogo-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .catalogo-filtros {
-    position: static;
-  }
-}
-
-@media (max-width: 760px) {
-  .reserva-fila {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Nuevo diseño */
-:root {
-  --alto-encabezado: 72px;
-  --alto-subnav: 56px;
-  --margen-lateral: clamp(1.25rem, 4vw, 4rem);
-  --fondo-suave: #f5f2fd;
-  --degradado: linear-gradient(90deg, #ff9f87 0%, #c79bf0 35%, #7cc4ee 70%, #8fd7bd 100%);
-  --fondo-planes:
-    url('/fondo-planes.avif'),
-    radial-gradient(55% 60% at 8% 0%, #e9f5f1, transparent),
-    radial-gradient(45% 55% at 50% 0%, #ffcfc2, transparent),
-    radial-gradient(50% 60% at 100% 0%, #e4cfec, transparent),
-    linear-gradient(180deg, #f3e6dd 0%, #a8d0e2 100%);
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* ===== Encabezado ===== */
+/* ==========================================================================
+   05. ENCABEZADO Y MENÚ DE CUENTA
+   Barra fija superior: logo + "Iniciar sesión" o menú de la cuenta.
+   Componentes: Navbar.jsx, MenuCuenta.jsx, Logo.jsx
+   ========================================================================== */
 .encabezado {
   position: sticky;
   top: 0;
@@ -1196,10 +267,10 @@ html {
 .marca {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 1rem;
   font-family: var(--fuente-titulo);
-  font-weight: 700;
-  font-size: 1.35rem;
+  font-weight: 800;
+  font-size: 1.8rem;
   letter-spacing: -0.02em;
   color: var(--tinta);
   text-decoration: none;
@@ -1211,6 +282,7 @@ html {
   gap: 0.5rem;
 }
 
+/* --- Botón de cuenta (avatar + nombre + flecha) --- */
 .cuenta {
   position: relative;
 }
@@ -1284,6 +356,7 @@ html {
   transform: rotate(180deg);
 }
 
+/* --- Menú desplegable --- */
 .cuenta-menu {
   position: absolute;
   right: 0;
@@ -1296,13 +369,6 @@ html {
   border-radius: 20px;
   box-shadow: 0 18px 40px -12px rgba(31, 27, 58, 0.25);
   animation: aparecer 0.16s ease-out;
-}
-
-@keyframes aparecer {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
 }
 
 .cuenta-item {
@@ -1332,6 +398,7 @@ html {
   background: var(--linea);
 }
 
+/* "Cerrar sesión" en rojo */
 .cuenta-item-salir {
   color: var(--error);
 }
@@ -1340,7 +407,23 @@ html {
   background: #fdecec;
 }
 
-/* ===== Segunda barra (secciones) ===== */
+@media (max-width: 640px) {
+  :root {
+    --alto-encabezado: 64px;
+  }
+
+  /* En teléfono solo se ven las iniciales y la flecha */
+  .cuenta-datos {
+    display: none;
+  }
+}
+
+
+/* ==========================================================================
+   06. BARRA DE SECCIONES (SUBNAV)
+   Se pega debajo del encabezado; la sección activa lleva línea de degradado.
+   Componentes: SubNav.jsx, hooks/useSeccionActiva.js
+   ========================================================================== */
 .subnav {
   position: sticky;
   top: var(--alto-encabezado);
@@ -1380,7 +463,7 @@ html {
   padding: 0 1rem;
   white-space: nowrap;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 1.05rem;
   color: var(--tinta-suave);
   text-decoration: none;
   transition: color 0.2s;
@@ -1390,6 +473,7 @@ html {
   color: var(--tinta);
 }
 
+/* Línea de degradado: crece de izquierda a derecha en el enlace activo */
 .subnav-enlace::after {
   content: '';
   position: absolute;
@@ -1412,7 +496,12 @@ html {
   transform: scaleX(1);
 }
 
-/* ===== Portada ===== */
+
+/* ==========================================================================
+   07. PORTADA (HERO)
+   Título grande con fondo pastel + tarjeta de vidrio con los tipos de espacio.
+   Componente: CatalogoPage.jsx
+   ========================================================================== */
 .hero {
   display: flex;
   align-items: center;
@@ -1454,15 +543,16 @@ html {
   gap: 0.75rem;
 }
 
+/* El botón de contorno necesita fondo propio sobre el fondo pastel */
 .hero .boton-secundario {
   background: rgba(255, 255, 255, 0.55);
 }
 
-.boton-grande {
-  padding: 0.9rem 1.9rem;
-  font-size: 1.05rem;
+.hero .boton-secundario:hover:not(:disabled) {
+  background: #fff;
 }
 
+/* Tarjeta de vidrio */
 .hero-tarjeta {
   padding: 1.75rem;
   border-radius: 32px;
@@ -1476,6 +566,7 @@ html {
   font-size: 1.35rem;
 }
 
+/* Chips de tipos de espacio */
 .tipos {
   display: flex;
   flex-wrap: wrap;
@@ -1514,7 +605,26 @@ html {
   color: var(--tinta-suave);
 }
 
-/* ===== Secciones a todo el ancho ===== */
+@media (max-width: 900px) {
+  .hero {
+    min-height: 0;
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
+
+  .hero-interior {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
+
+
+/* ==========================================================================
+   08. SECCIONES A TODO EL ANCHO (MOLDE COMÚN)
+   Todas las secciones de la portada usan <Seccion />: fondo de borde a borde,
+   contenido de hasta 1440px, línea de degradado arriba y etiqueta numerada.
+   Variantes de fondo: blanca · suave · pastel
+   ========================================================================== */
 .seccion {
   scroll-margin-top: calc(var(--alto-encabezado) + var(--alto-subnav));
 }
@@ -1583,7 +693,11 @@ html {
   color: var(--tinta-suave);
 }
 
-/* Qué ofrecemos */
+
+/* ==========================================================================
+   09. SECCIÓN "QUÉ OFRECEMOS"
+   Componente: QueOfrecemos.jsx
+   ========================================================================== */
 .beneficios {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -1599,13 +713,15 @@ html {
   gap: 0.6rem;
   padding: 1.75rem;
   background: var(--fondo-suave);
+  border: 1.5px solid var(--linea);
   border-radius: 28px;
-  transition: transform 0.25s, background 0.25s;
+  transition: transform 0.25s, background-color 0.25s, border-color 0.25s;
 }
 
 .beneficio:hover {
   transform: translateY(-4px);
   background: var(--lavanda);
+  border-color: var(--lavanda);
 }
 
 .beneficio h3 {
@@ -1630,9 +746,20 @@ html {
   border-radius: 50%;
   background: #fff;
   color: var(--tinta);
+  transition: background-color 0.2s, color 0.2s;
 }
 
-/* Espacios y filtros */
+.beneficio:hover .beneficio-icono {
+  background: var(--tinta);
+  color: #fff;
+}
+
+
+/* ==========================================================================
+   10. SECCIÓN "ESPACIOS": BARRA Y FILTROS
+   Fila con el conteo + botón "Filtros"; el panel se despliega animado.
+   Componente: FiltrosEspacios.jsx
+   ========================================================================== */
 .barra-espacios {
   display: flex;
   align-items: center;
@@ -1673,6 +800,7 @@ html {
   color: #fff;
 }
 
+/* Burbuja con la cantidad de filtros aplicados */
 .filtros-contador {
   display: grid;
   place-items: center;
@@ -1685,6 +813,7 @@ html {
   font-size: 0.8rem;
 }
 
+/* --- Panel desplegable (animación de altura 0fr → 1fr) --- */
 .filtros-panel {
   display: grid;
   grid-template-rows: 0fr;
@@ -1703,9 +832,9 @@ html {
 }
 
 .filtros-formulario {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
   padding: 1.5rem;
   background: #fff;
   border: 1.5px solid var(--linea);
@@ -1720,8 +849,11 @@ html {
   transform: none;
 }
 
-.filtro-amplio {
-  grid-column: 1 / -1;
+/* --- Fila de campos (capacidad, modalidad, precios, fechas) --- */
+.filtros-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.25rem;
 }
 
 .filtro-campo {
@@ -1731,64 +863,12 @@ html {
   font-weight: 600;
 }
 
-.filtro-grupo {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
+.filtro-corto {
+  flex: 1 1 8rem;
 }
 
-.filtro-grupo legend {
-  padding: 0;
-  margin-bottom: 0.5rem;
-  font-weight: 600;
-}
-
-.filtro-par {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-}
-
-.filtro-par label {
-  display: grid;
-  gap: 0.25rem;
-  font-size: 0.9rem;
-  color: var(--tinta-suave);
-}
-
-.filtro-ayuda {
-  margin: 0.5rem 0 0;
-  font-size: 0.85rem;
-  color: var(--tinta-suave);
-}
-
-.filtro-opciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.filtro-opcion {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.4rem 0.9rem;
-  border: 1.5px solid var(--linea);
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
-}
-
-.filtro-opcion:has(input:checked) {
-  background: var(--lavanda);
-  border-color: var(--tinta);
-}
-
-.filtro-opcion input {
-  width: 1.05rem;
-  height: 1.05rem;
-  accent-color: var(--tinta);
+.filtro-medio {
+  flex: 1 1 11rem;
 }
 
 .filtros-formulario input:not([type='checkbox']),
@@ -1808,12 +888,94 @@ html {
   border-color: var(--tinta);
 }
 
+.filtro-ayuda {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
+
+/* --- Grupo de facilidades --- */
+.filtro-grupo {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.filtro-grupo legend {
+  padding: 0;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.filtro-grupo .filtro-ayuda {
+  margin-top: 0.6rem;
+}
+
+.filtro-opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Chip con círculo; el checkbox nativo queda oculto pero accesible */
+.filtro-opcion {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 1rem 0.45rem 0.55rem;
+  border: 1.5px solid var(--linea);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.filtro-opcion input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.filtro-opcion:hover {
+  border-color: var(--tinta);
+}
+
+.filtro-opcion:has(input:checked) {
+  background: var(--lavanda);
+  border-color: var(--tinta);
+}
+
+.filtro-opcion:has(input:focus-visible) {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+.filtro-marca {
+  display: grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  flex: none;
+  border: 1.5px solid var(--tinta-suave);
+  border-radius: 50%;
+  color: transparent;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.filtro-opcion:has(input:checked) .filtro-marca {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: #fff;
+}
+
 .filtros-acciones {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
 
+/* Mensaje cuando no hay resultados */
 .catalogo-vacio {
   padding: 1.5rem;
   background: #fff;
@@ -1825,14 +987,312 @@ html {
   margin: 0 0 1rem;
 }
 
-/* Modalidades */
-.modalidades {
+@media (max-width: 640px) {
+  .barra-espacios {
+    flex-wrap: wrap;
+  }
+}
+
+
+/* ==========================================================================
+   11. SECCIÓN "ESPACIOS": TARJETAS
+   Componente: EspacioCard.jsx (la tarjeta entera es clicable por el enlace del nombre)
+   ========================================================================== */
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
+  padding-bottom: 2rem;
+}
+
+.tarjeta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem;
+  border-radius: 28px;
+  background: var(--tono);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* El aro va por dentro (inset) para que la ventana del carrusel no lo recorte */
+.tarjeta:hover {
+  transform: translateY(-4px);
+  box-shadow: inset 0 0 0 2px var(--tinta);
+}
+
+.tarjeta:has(h3 a:focus-visible) {
+  box-shadow: inset 0 0 0 3px var(--tinta);
+}
+
+/* --- Foto --- */
+.tarjeta-foto {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  border-radius: 20px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.tarjeta-foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.tarjeta:hover .tarjeta-foto img {
+  transform: scale(1.05);
+}
+
+.sin-foto {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--tinta-suave);
+}
+
+/* Puntos indicadores de la galería de la tarjeta */
+.puntos {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 1;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.punto {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.65);
+  box-shadow: 0 0 0 1px rgba(31, 27, 58, 0.3);
+  cursor: pointer;
+}
+
+/* Área de toque ampliada */
+.punto::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+.punto[aria-current='true'] {
+  width: 22px;
+  background: #fff;
+}
+
+.punto:focus-visible {
+  outline-color: #fff;
+}
+
+/* --- Información --- */
+.tarjeta-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 0.6rem;
+  padding: 1rem 0.5rem 0.5rem;
+}
+
+.tarjeta-info h3 {
+  font-size: 1.6rem;
+}
+
+/* El enlace del nombre cubre toda la tarjeta */
+.tarjeta-info h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.tarjeta-info h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+}
+
+.tarjeta-info h3 a:focus-visible {
+  outline: none;
+}
+
+.tarjeta-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--tinta-suave);
+}
+
+.tarjeta-tipo {
+  padding: 0.15rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--tinta);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.tarifas {
+  display: grid;
+  gap: 0.25rem;
+  margin: auto 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(31, 27, 58, 0.2);
+}
+
+.tarifas div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.tarifas dt {
+  color: var(--tinta-suave);
+}
+
+.tarifas dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+
+/* ==========================================================================
+   12. SECCIÓN "ESPACIOS": CARRUSEL
+   Los grupos de tarjetas van lado a lado en una pista que se desliza.
+   Flechas a los costados + barra de progreso (sin números).
+   Componente: CarruselEspacios.jsx
+   ========================================================================== */
+.carrusel-escenario {
+  position: relative;
+}
+
+.carrusel-ventana {
+  overflow: hidden;
+  padding: 6px 0;
+}
+
+.carrusel-pista {
+  display: flex;
+  transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.carrusel-hoja {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.carrusel .rejilla {
+  padding-bottom: 0;
+}
+
+/* --- Flechas --- */
+.flecha-carrusel {
+  position: absolute;
+  top: 50%;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-top: -1.5rem;
+  color: var(--tinta);
+  background: #fff;
+  border: 1.5px solid var(--linea);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 8px 20px -8px rgba(31, 27, 58, 0.35);
+  transition: transform 0.2s, background 0.2s, color 0.2s, opacity 0.2s;
+}
+
+.flecha-carrusel:hover:not(:disabled) {
+  background: var(--tinta);
+  color: #fff;
+  transform: scale(1.08);
+}
+
+/* En el primer/último grupo la flecha desaparece */
+.flecha-carrusel:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.flecha-anterior {
+  left: -1.5rem;
+}
+
+.flecha-siguiente {
+  right: -1.5rem;
+}
+
+/* --- Barra de progreso --- */
+.progreso {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 18rem;
+  height: 1.5rem;
+  margin: 1.25rem auto 0;
+}
+
+.progreso-barra {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--linea);
+}
+
+.progreso-marca {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: var(--degradado);
+  transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Botones transparentes encima de la barra: uno por grupo */
+.progreso-botones {
+  position: absolute;
+  inset: 0;
+  display: grid;
+}
+
+.progreso-botones button {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+@media (max-width: 1100px) {
+  .flecha-anterior {
+    left: 0.25rem;
+  }
+
+  .flecha-siguiente {
+    right: 0.25rem;
+  }
+}
+
+
+/* ==========================================================================
+   13. SECCIÓN "MODALIDADES"
+   Dos tarjetas de vidrio sobre fondo pastel (por hora / day pass).
+   Componente: Modalidades.jsx
+   (clases con sufijo para no chocar con .modalidad del formulario de reserva)
+   ========================================================================== */
+.modalidades-lista {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 1.5rem;
 }
 
-.modalidad {
+.modalidad-tarjeta {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1844,16 +1304,16 @@ html {
   border-radius: 32px;
 }
 
-.modalidad h3 {
+.modalidad-tarjeta h3 {
   font-size: 1.75rem;
 }
 
-.modalidad p {
+.modalidad-tarjeta p {
   margin: 0;
   color: var(--tinta-suave);
 }
 
-.modalidad ul {
+.modalidad-tarjeta ul {
   display: grid;
   gap: 0.5rem;
   margin: 0.5rem 0 1rem;
@@ -1861,22 +1321,26 @@ html {
   list-style: none;
 }
 
-.modalidad li {
+.modalidad-tarjeta li {
   display: flex;
   align-items: flex-start;
   gap: 0.6rem;
 }
 
-.modalidad li svg {
+.modalidad-tarjeta li svg {
   flex: none;
   margin-top: 0.2rem;
 }
 
-.modalidad .boton {
+.modalidad-tarjeta .boton {
   margin-top: auto;
 }
 
-/* Facilidades */
+
+/* ==========================================================================
+   14. SECCIÓN "FACILIDADES"
+   Chips que filtran el listado. Componente: FacilidadesSeccion.jsx
+   ========================================================================== */
 .facilidades-lista {
   display: flex;
   flex-wrap: wrap;
@@ -1905,7 +1369,11 @@ html {
   transform: translateY(-2px);
 }
 
-/* Q&A */
+
+/* ==========================================================================
+   15. SECCIÓN "Q&A"
+   Acordeón con <details>. Componente: PreguntasFrecuentes.jsx
+   ========================================================================== */
 .preguntas {
   display: grid;
   gap: 0.75rem;
@@ -1940,6 +1408,7 @@ html {
   display: none;
 }
 
+/* El "+" gira a "×" al abrir */
 .pregunta-icono {
   flex: none;
   transition: transform 0.25s;
@@ -1956,7 +1425,670 @@ html {
   animation: aparecer 0.25s ease-out;
 }
 
-/* Perfil y acceso */
+
+/* ==========================================================================
+   16. PÁGINA DE DETALLE DEL ESPACIO
+   Galería, información, facilidades y tarifas. Componente: EspacioDetallePage.jsx
+   ========================================================================== */
+.detalle {
+  padding-bottom: 4rem;
+}
+
+.volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 1.5rem 0 1rem;
+  color: var(--tinta);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.volver:hover {
+  text-decoration: underline;
+}
+
+.detalle-superior {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+/* --- Galería --- */
+.galeria-principal {
+  aspect-ratio: 4 / 3;
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--lavanda);
+}
+
+.galeria-principal img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.galeria-miniaturas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.galeria-miniatura {
+  width: 72px;
+  height: 54px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  overflow: hidden;
+  background: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.galeria-miniatura img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.galeria-miniatura[aria-current='true'] {
+  border-color: var(--tinta);
+}
+
+/* --- Información --- */
+.detalle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.detalle-info h1 {
+  font-size: clamp(2rem, 4.5vw, 3rem);
+}
+
+.detalle-info p {
+  margin: 0;
+}
+
+.detalle-capacidad {
+  color: var(--tinta-suave);
+}
+
+.etiqueta-tipo {
+  align-self: flex-start;
+  padding: 0.25rem 0.9rem;
+  border-radius: 999px;
+  background: var(--tono);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.subtitulo {
+  font-size: 1.35rem;
+  margin-top: 0.75rem;
+}
+
+/* Facilidades del espacio (chips de la página de detalle) */
+.facilidades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.facilidades li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.9rem 0.4rem 0.7rem;
+  background: #fff;
+  border: 1.5px solid var(--linea);
+  border-radius: 999px;
+  font-weight: 600;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.facilidades li:hover {
+  background: var(--lavanda);
+  border-color: var(--lavanda);
+}
+
+.detalle-tarifas {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.detalle-tarifas div {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: var(--lavanda);
+  border-radius: 16px;
+}
+
+.detalle-tarifas dt {
+  color: var(--tinta-suave);
+}
+
+.detalle-tarifas dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+@media (max-width: 860px) {
+  .detalle-superior {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ==========================================================================
+   17. RESERVA: CALENDARIO Y FORMULARIO (PÁGINA DE DETALLE)
+   Componentes: Calendario.jsx, FormularioReserva.jsx
+   ========================================================================== */
+.reserva {
+  margin-top: 3.5rem;
+  padding: 2rem;
+  background: #fff;
+  border: 1.5px solid var(--linea);
+  border-radius: 32px;
+}
+
+.reserva h2 {
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.reserva-columnas {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.reserva-panel {
+  padding: 1.5rem;
+  background: var(--lavanda);
+  border-radius: 24px;
+}
+
+.reserva-panel h3 {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.reserva-vacia {
+  margin: 0;
+}
+
+.reserva-confirmada p {
+  margin: 0 0 0.5rem;
+}
+
+/* --- Calendario --- */
+.calendario-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.calendario-encabezado h3 {
+  font-size: 1.5rem;
+}
+
+.calendario-encabezado h3::first-letter {
+  text-transform: uppercase;
+}
+
+.calendario-rejilla {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.35rem;
+}
+
+.calendario-semana {
+  padding-bottom: 0.25rem;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--tinta-suave);
+}
+
+.dia {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  font: inherit;
+  font-weight: 600;
+  color: var(--tinta);
+  background: #fff;
+  border: 1.5px solid var(--linea);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.dia:hover:not(:disabled):not([aria-pressed='true']) {
+  background: var(--lavanda);
+  border-color: var(--lavanda);
+}
+
+.dia:disabled {
+  cursor: not-allowed;
+}
+
+.dia-pasado {
+  color: #b5b2c9;
+  background: transparent;
+  border-color: transparent;
+}
+
+.dia-hoy {
+  box-shadow: inset 0 0 0 2px var(--tinta);
+}
+
+/* Punto: día con alguna reserva */
+.dia-parcial::after {
+  content: '';
+  position: absolute;
+  bottom: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tinta);
+}
+
+/* Día completamente ocupado */
+.dia-ocupado {
+  color: var(--tinta-suave);
+  background: var(--linea);
+  border-color: var(--linea);
+  text-decoration: line-through;
+}
+
+.dia[aria-pressed='true'] {
+  color: #fff;
+  background: var(--tinta);
+  border-color: var(--tinta);
+}
+
+.dia[aria-pressed='true'].dia-parcial::after {
+  background: #fff;
+}
+
+/* --- Leyenda --- */
+.calendario-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  font-size: 0.9rem;
+  color: var(--tinta-suave);
+}
+
+.calendario-leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.leyenda-muestra {
+  position: relative;
+  width: 1.25rem;
+  height: 1.25rem;
+  background: #fff;
+  border: 1.5px solid var(--linea);
+  border-radius: 6px;
+}
+
+.leyenda-parcial::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--tinta);
+}
+
+.leyenda-ocupado {
+  background: var(--linea);
+}
+
+.leyenda-ocupado::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 50%;
+  height: 1.5px;
+  background: var(--tinta-suave);
+}
+
+/* --- Detalle del día elegido --- */
+.calendario-detalle {
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+  background: var(--fondo);
+  border: 1.5px solid var(--linea);
+  border-radius: 18px;
+}
+
+.calendario-detalle p {
+  margin: 0;
+}
+
+.calendario-detalle-titulo {
+  font-weight: 700;
+}
+
+.calendario-detalle-titulo::first-letter {
+  text-transform: uppercase;
+}
+
+.tramos {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+
+/* --- Formulario de reserva --- */
+
+/* Selector Por hora / Day pass (botones) */
+.modalidades {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.modalidad {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+  font: inherit;
+  font-weight: 600;
+  color: var(--tinta);
+  background: #fff;
+  border: 1.5px solid var(--tinta);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.modalidad small {
+  font-weight: 400;
+  color: var(--tinta-suave);
+}
+
+.modalidad[aria-pressed='true'] {
+  color: #fff;
+  background: var(--tinta);
+}
+
+.modalidad[aria-pressed='true'] small {
+  color: var(--linea);
+}
+
+.campos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.campos label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.campos select {
+  font: inherit;
+  font-weight: 400;
+  color: var(--tinta);
+  padding: 0.6rem 0.8rem;
+  background: #fff;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+}
+
+.campos select:focus {
+  border-color: var(--tinta);
+}
+
+/* Resumen de precio */
+.resumen {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 1rem 1.25rem;
+  background: #fff;
+  border-radius: 18px;
+}
+
+.resumen div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.resumen dt {
+  color: var(--tinta-suave);
+}
+
+.resumen dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.resumen .resumen-total {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--linea);
+}
+
+.resumen-total dd {
+  font-size: 1.5rem;
+}
+
+.aviso {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+  background: #fff;
+  border-left: 4px solid var(--error);
+  border-radius: 8px;
+}
+
+.nota-zona {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+  color: var(--tinta-suave);
+}
+
+@media (max-width: 860px) {
+  .reserva-columnas {
+    grid-template-columns: 1fr;
+  }
+
+  .reserva {
+    padding: 1.25rem;
+  }
+}
+
+
+/* ==========================================================================
+   18. MIS RESERVAS
+   Filas de reservas (próximas e historial) con confirmación al cancelar.
+   Componentes: MisReservasPage.jsx, RutaProtegida.jsx
+   ========================================================================== */
+.pagina-reservas {
+  padding-bottom: 4rem;
+}
+
+.pagina-reservas h1 {
+  padding-top: 2rem;
+  font-size: clamp(2rem, 4.5vw, 3rem);
+}
+
+.pagina-reservas h2 {
+  margin: 2.5rem 0 1rem;
+  font-size: 1.75rem;
+}
+
+.lista-reservas {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.reserva-fila {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  padding: 1rem 1.25rem;
+  background: #fff;
+  border: 1.5px solid var(--linea);
+  border-radius: 20px;
+}
+
+.reserva-fila h3 {
+  font-size: 1.25rem;
+}
+
+.reserva-fila p {
+  margin: 0.15rem 0 0;
+  color: var(--tinta-suave);
+}
+
+.reserva-total {
+  font-weight: 700;
+}
+
+.reserva-estado {
+  font-weight: 600;
+  color: var(--tinta-suave);
+}
+
+/* Reserva cancelada: sin fondo y tachada */
+.reserva-cancelada {
+  background: transparent;
+}
+
+.reserva-cancelada h3,
+.reserva-cancelada p {
+  text-decoration: line-through;
+  color: var(--tinta-suave);
+}
+
+/* Confirmación "¿Cancelar esta reserva?" dentro de la fila */
+.reserva-confirmar {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--lavanda);
+  border-radius: 14px;
+}
+
+.reserva-confirmar p {
+  flex: 1 1 16rem;
+  margin: 0;
+  color: var(--tinta);
+}
+
+/* Avisos de página */
+.mensaje-ok {
+  margin: 1rem 0 0;
+  padding: 0.6rem 0.9rem;
+  background: var(--menta);
+  border-radius: 12px;
+}
+
+.pagina-aviso {
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+}
+
+.pagina-aviso p {
+  margin: 0.75rem 0 1.5rem;
+}
+
+@media (max-width: 760px) {
+  .reserva-fila {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ==========================================================================
+   19. LOGIN, REGISTRO Y PERFIL
+   Componentes: LoginPage.jsx, RegisterPage.jsx, PerfilPage.jsx
+   ========================================================================== */
+.pagina-formulario {
+  width: min(440px, calc(100% - 2.5rem));
+  margin: 1.5rem auto 3rem;
+  padding: 2rem;
+  background: var(--lavanda);
+  border-radius: 32px;
+}
+
+.pagina-formulario h1 {
+  font-size: 2.25rem;
+}
+
+.pagina-formulario form {
+  display: grid;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.pagina-formulario label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.pagina-formulario input {
+  font: inherit;
+  font-weight: 400;
+  color: var(--tinta);
+  padding: 0.65rem 0.9rem;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.pagina-formulario input:focus {
+  border-color: var(--tinta);
+}
+
+/* "¿No tenés cuenta? Creá una" */
+.auth-alterno {
+  margin: 0;
+  text-align: center;
+}
+
+/* --- Perfil --- */
 .pagina-perfil {
   padding-top: 2.5rem;
   padding-bottom: 4rem;
@@ -1994,293 +2126,21 @@ html {
   font-size: 1.15rem;
 }
 
-.auth-alterno {
-  margin: 0;
-  text-align: center;
-}
 
-/* ===== Pantallas pequeñas ===== */
-@media (max-width: 900px) {
-  .hero-interior {
-    grid-template-columns: 1fr;
-    gap: 2rem;
+/* ==========================================================================
+   20. MOVIMIENTO REDUCIDO (ACCESIBILIDAD)
+   Si la persona pidió menos movimiento en su sistema, se apagan animaciones.
+   Debe quedar al final del archivo.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 
-  .hero {
-    min-height: 0;
-    padding-top: 3rem;
-    padding-bottom: 3rem;
-  }
-}
-
-@media (max-width: 640px) {
-  :root {
-    --alto-encabezado: 64px;
-  }
-
-  .cuenta-datos {
-    display: none;
-  }
-
-  .barra-espacios {
-    flex-wrap: wrap;
-  }
-}
-
-/* ===== Botones (repuestos, ahora con hover) ===== */
-.boton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  font: inherit;
-  font-weight: 600;
-  text-decoration: none;
-  padding: 0.65rem 1.4rem;
-  border: 1.5px solid var(--tinta);
-  border-radius: 999px;
-  background: var(--tinta);
-  color: #fff;
-  cursor: pointer;
-  transition: transform 0.2s, background 0.2s, box-shadow 0.2s, color 0.2s, border-color 0.2s;
-}
-
-.boton svg {
-  transition: transform 0.2s;
-}
-
-.boton:hover:not(:disabled) {
-  background: #35306a;
-  border-color: #35306a;
-  transform: translateY(-2px);
-  box-shadow: 0 10px 22px -10px rgba(31, 27, 58, 0.55);
-}
-
-.boton:hover:not(:disabled) svg {
-  transform: translateX(3px);
-}
-
-.boton:active:not(:disabled) {
-  transform: none;
-  box-shadow: none;
-}
-
-.boton:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.boton-secundario {
-  background: transparent;
-  color: var(--tinta);
-}
-
-.boton-secundario:hover:not(:disabled) {
-  background: var(--lavanda);
-  border-color: var(--tinta);
-  color: var(--tinta);
-}
-
-.hero .boton-secundario:hover:not(:disabled) {
-  background: #fff;
-}
-
-/* ===== Filtros en una sola fila ===== */
-.filtros-formulario {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-.filtros-fila {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem 1.25rem;
-}
-
-.filtro-corto {
-  flex: 1 1 8rem;
-}
-
-.filtro-medio {
-  flex: 1 1 11rem;
-}
-
-.filtro-ayuda {
-  margin: 0;
-}
-
-.filtro-grupo .filtro-ayuda {
-  margin-top: 0.6rem;
-}
-
-/* Facilidades como chips con círculo */
-.filtro-opcion {
-  position: relative;
-  gap: 0.6rem;
-  padding: 0.45rem 1rem 0.45rem 0.55rem;
-}
-
-.filtro-opcion input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.filtro-opcion:hover {
-  border-color: var(--tinta);
-}
-
-.filtro-opcion:has(input:focus-visible) {
-  outline: 3px solid var(--tinta);
-  outline-offset: 3px;
-}
-
-.filtro-marca {
-  display: grid;
-  place-items: center;
-  width: 1.3rem;
-  height: 1.3rem;
-  flex: none;
-  border: 1.5px solid var(--tinta-suave);
-  border-radius: 50%;
-  color: transparent;
-  transition: background 0.2s, border-color 0.2s, color 0.2s;
-}
-
-.filtro-opcion:has(input:checked) .filtro-marca {
-  background: var(--tinta);
-  border-color: var(--tinta);
-  color: #fff;
-}
-
-/* ===== Carrusel de espacios ===== */
-.carrusel-escenario {
-  position: relative;
-}
-
-.carrusel-ventana {
-  overflow: hidden;
-  padding: 6px 0;
-}
-
-.carrusel-pista {
-  display: flex;
-  transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.carrusel-hoja {
-  flex: 0 0 100%;
-  min-width: 0;
-}
-
-.carrusel .rejilla {
-  padding-bottom: 0;
-}
-
-/* El aro del hover va por dentro para que la ventana no lo recorte */
-.tarjeta {
-  transition: transform 0.25s, box-shadow 0.25s;
-}
-
-.tarjeta:hover {
-  transform: translateY(-4px);
-  box-shadow: inset 0 0 0 2px var(--tinta);
-}
-
-.flecha-carrusel {
-  position: absolute;
-  top: 50%;
-  z-index: 5;
-  display: grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  margin-top: -1.5rem;
-  color: var(--tinta);
-  background: #fff;
-  border: 1.5px solid var(--linea);
-  border-radius: 50%;
-  cursor: pointer;
-  box-shadow: 0 8px 20px -8px rgba(31, 27, 58, 0.35);
-  transition: transform 0.2s, background 0.2s, color 0.2s, opacity 0.2s;
-}
-
-.flecha-carrusel:hover:not(:disabled) {
-  background: var(--tinta);
-  color: #fff;
-  transform: scale(1.08);
-}
-
-.flecha-carrusel:disabled {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.flecha-anterior {
-  left: -1.5rem;
-}
-
-.flecha-siguiente {
-  right: -1.5rem;
-}
-
-.progreso {
-  position: relative;
-  display: flex;
-  align-items: center;
-  max-width: 18rem;
-  height: 1.5rem;
-  margin: 1.25rem auto 0;
-}
-
-.progreso-barra {
-  position: relative;
-  width: 100%;
-  height: 6px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--linea);
-}
-
-.progreso-marca {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: 999px;
-  background: var(--degradado);
-  transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.progreso-botones {
-  position: absolute;
-  inset: 0;
-  display: grid;
-}
-
-.progreso-botones button {
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-}
-
-.solo-lectores {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-@media (max-width: 1100px) {
-  .flecha-anterior {
-    left: 0.25rem;
-  }
-
-  .flecha-siguiente {
-    right: 0.25rem;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

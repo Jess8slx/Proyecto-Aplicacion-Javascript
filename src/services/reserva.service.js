@@ -19,7 +19,7 @@ const MAX_DIAS_ESTADISTICAS = 366;
 
 class ReservaService {
 
-    // (D) Crear una reserva
+
     async crear(idUsuario, datos) {
         const inicio = parsearFechaUTC(datos.inicio, 'inicio');
         const fin = parsearFechaUTC(datos.fin, 'fin');
@@ -78,7 +78,7 @@ class ReservaService {
         return reserva;
     }
 
-    // (E) Listados
+
     async listar(filtros) {
         return await reservaRepository.findAll({
             id_espacio: filtros.id_espacio,
@@ -90,7 +90,7 @@ class ReservaService {
         return await reservaRepository.findAll({ id_usuario: idUsuario });
     }
 
-    // (F) Cancelar
+
     async cancelar(id, usuario) {
         const reserva = await reservaRepository.findById(id);
         if (!reserva) {

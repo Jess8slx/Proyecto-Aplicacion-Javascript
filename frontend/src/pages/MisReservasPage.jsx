@@ -123,7 +123,7 @@ export default function MisReservasPage() {
                         <h2>Próximas</h2>
                         {proximas.length === 0 ? (
                             <div className="catalogo-vacio">
-                                <p>No tenés reservas próximas. Elegí un espacio para reservar.</p>
+                                <p>No tienes reservas próximas. Elige un espacio para reservar.</p>
                                 <Link to="/" className="boton">Ver espacios</Link>
                             </div>
                         ) : (

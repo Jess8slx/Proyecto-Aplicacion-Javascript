@@ -1,5 +1,5 @@
 
-export default function Logo({ size = 34 }) {
+export default function Logo({ size = 50 }) {
     return (
         <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
             <rect width="32" height="32" rx="10" fill="#1f1b3a" />

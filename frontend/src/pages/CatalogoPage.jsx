@@ -113,7 +113,7 @@ export default function CatalogoPage() {
             <section className="hero">
                 <div className="hero-interior">
                     <div>
-                        <h1>Reservá un lugar para trabajar</h1>
+                        <h1>Reserva un lugar para trabajar</h1>
                         <p className="hero-subtitulo">Oficinas, salas y áreas comunes, por hora o por día.</p>
                         <div className="hero-acciones">
                             <a href="#espacios" className="boton boton-grande">
@@ -123,7 +123,7 @@ export default function CatalogoPage() {
                         </div>
                     </div>
                     <div className="hero-tarjeta">
-                        <h2>Elegí según cómo trabajás</h2>
+                        <h2>Escoge según como trabajas</h2>
                         <ul className="tipos">
                             {TIPOS.map((tipo) => (
                                 <li key={tipo.clave} className={`tono-${tipo.tono}`}>
