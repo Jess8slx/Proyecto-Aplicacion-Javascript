@@ -1,6 +1,7 @@
 const reservaRepository = require('../repositories/reserva.repository');
 const espacioService = require('./espacio.service');
 const { crearError, parsearFechaUTC } = require('../utils/validaciones');
+const horarioService = require('./horario.service');
 
 
 // Constantes
@@ -62,6 +63,9 @@ class ReservaService {
             throw crearError('Tipo de reserva inválido (1 = por hora, 2 = day pass)', 400);
         }
 
+        const calendario = await horarioService.obtenerCalendario(inicio, fin);
+        calendario.validarReserva(inicio, fin, datos.tipo === TIPO_DIA);
+
         const reserva = await reservaRepository.crearSiLibre({
             id_usuario: idUsuario,
             id_espacio: espacio.id_espacio,
@@ -100,7 +104,7 @@ class ReservaService {
         const esDueno = reserva.id_usuario === usuario.id;
         const esAdmin = usuario.rol === ROL_ADMIN;
         if (!esDueno && !esAdmin) {
-            throw crearError('No tenés permiso para cancelar esta reserva', 403);
+            throw crearError('No tienes permiso para cancelar esta reserva', 403);
         }
 
         if (reserva.estado === RESERVA_CANCELADA) {
@@ -145,17 +149,20 @@ class ReservaService {
             reservaRepository.findParaEstadisticas(desde, hasta)
         ]);
 
-        const horasDelPeriodo = (hasta - desde) / MS_HORA;
+        const calendario = await horarioService.obtenerCalendario(desde, hasta);
+        const horasDelPeriodo = calendario.horasAbiertas(desde.getTime(), hasta.getTime());
 
         const filas = new Map(espacios.map((espacio) => [
             espacio.id_espacio,
-            { id_espacio: espacio.id_espacio, nombre: espacio.nombre, tipo: espacio.tipo, estado: espacio.estado, reservas: 0, horas: 0, ingresos: 0 }
+            { id_espacio: espacio.id_espacio, nombre: espacio.nombre, tipo: espacio.tipo, estado: espacio.estado, reservas: 0, canceladas: 0, horas: 0, ingresos: 0 }
         ]));
 
         let canceladas = 0;
         for (const reserva of reservas) {
             if (reserva.estado === RESERVA_CANCELADA) {
                 canceladas += 1;
+                const filaCancelada = filas.get(reserva.id_espacio);
+                if (filaCancelada) filaCancelada.canceladas += 1;
                 continue;
             }
 
@@ -167,7 +174,7 @@ class ReservaService {
             const hastaEfectivo = Math.min(reserva.fin.getTime(), hasta.getTime());
 
             fila.reservas += 1;
-            fila.horas += (hastaEfectivo - desdeEfectivo) / MS_HORA;
+            fila.horas += calendario.horasAbiertas(desdeEfectivo, hastaEfectivo);
             fila.ingresos += Number(reserva.precio_total);
         }
 
@@ -178,7 +185,7 @@ class ReservaService {
                 ...fila,
                 horas: redondear(fila.horas, 1),
                 ingresos: redondear(fila.ingresos, 2),
-                ocupacion: redondear((fila.horas / horasDelPeriodo) * 100, 1)
+                ocupacion: horasDelPeriodo === 0 ? 0 : redondear((fila.horas / horasDelPeriodo) * 100, 1)
             }))
             .sort((a, b) => b.ocupacion - a.ocupacion || a.nombre.localeCompare(b.nombre));
 
@@ -190,7 +197,7 @@ class ReservaService {
                 reservas: lista.reduce((suma, fila) => suma + fila.reservas, 0),
                 canceladas,
                 ingresos: redondear(lista.reduce((suma, fila) => suma + fila.ingresos, 0), 2),
-                ocupacion: espacios.length === 0
+                ocupacion: espacios.length === 0 || horasDelPeriodo === 0
                     ? 0
                     : redondear((horasTotales / (horasDelPeriodo * espacios.length)) * 100, 1)
             },
