@@ -19,7 +19,8 @@ model Usuario {
   rol              Int       @default(2) // 1 = admin, 2 = cliente
   created_at       DateTime  @default(now())
 
-  reservas Reserva[]
+  reservas       Reserva[]
+  refresh_tokens RefreshToken[]
 
   @@map("usuarios")
 }
@@ -104,4 +105,19 @@ model Reserva {
 
   @@index([id_espacio, inicio, fin])
   @@map("reservas")
+}
+
+model RefreshToken {
+  id_token        String    @id @default(uuid())
+  id_usuario      String
+  token_hash      String    @unique
+  expira_en       DateTime  @db.Timestamptz(3)
+  revocado_en     DateTime? @db.Timestamptz(3)
+  reemplazado_por String?
+  created_at      DateTime  @default(now()) @db.Timestamptz(3)
+
+  usuario Usuario @relation(fields: [id_usuario], references: [id_usuario], onDelete: Cascade)
+
+  @@index([id_usuario])
+  @@map("refresh_tokens")
 }

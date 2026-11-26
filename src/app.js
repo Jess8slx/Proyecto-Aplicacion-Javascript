@@ -13,6 +13,7 @@ app.get('/', (req, res) => res.json({ ok: true, mensaje: 'API Coworking funciona
 app.use('/api/facilidades', require('./routes/facilidad.routes'));
 app.use('/api/usuarios', require('./routes/usuario.routes'));
 app.use('/api/espacios', require('./routes/espacio.routes'));
+app.use('/api/auth', require('./routes/auth.routes'));
 
 app.use(errorHandler);
 
