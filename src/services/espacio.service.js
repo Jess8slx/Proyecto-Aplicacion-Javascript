@@ -5,6 +5,8 @@ const { crearError, parsearFechaUTC } = require('../utils/validaciones');
 const ESPACIO_ACTIVO = 1;
 const RESERVA_CONFIRMADA = 1;
 const MAX_FACILIDADES_FILTRO = 20;
+const MAX_IMAGENES = 5;
+
 
 function numeroOpcional(valor, nombre) {
     if (valor === undefined || valor === '') return undefined;
@@ -212,6 +214,23 @@ class EspacioService {
         await this.obtenerPorId(id);
         const ids = await this.validarFacilidades(facilidades);
         return await espacioRepository.reemplazarFacilidades(id, ids);
+    }
+
+    async agregarImagenes(id, urls) {
+        await this.obtenerPorId(id);
+        const actuales = await espacioRepository.contarImagenes(id);
+        if (!urls.length) throw crearError('No se recibió ninguna imagen', 400);
+        if (actuales + urls.length > MAX_IMAGENES) {
+            throw crearError(`Un espacio puede tener máximo ${MAX_IMAGENES} imágenes (ya tiene ${actuales})`, 400);
+        }
+        return await espacioRepository.agregarImagenes(id, urls);
+    }
+
+    async eliminarImagen(id, idImagen) {
+        const imagen = await espacioRepository.findImagen(id, idImagen);
+        if (!imagen) throw crearError('Imagen no encontrada', 404);
+        await espacioRepository.deleteImagen(idImagen);
+        return imagen.url; // el controlador borra el archivo del disco
     }
 }
 

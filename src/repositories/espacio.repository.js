@@ -1,7 +1,7 @@
 const prisma = require('../config/prisma');
 
 const incluirRelaciones = {
-    imagenes: { select: { url: true, orden: true }, orderBy: { orden: 'asc' } },
+    imagenes: { select: { id_imagen: true, url: true, orden: true }, orderBy: { orden: 'asc' } },
     facilidades: { select: { facilidad: { select: { id_facilidad: true, nombre: true } } } }
 };
 
@@ -61,7 +61,29 @@ class EspacioRepository {
         ]);
         return await this.findById(idEspacio);
     }
+    async contarImagenes(idEspacio) {
+        return await prisma.imagen.count({ where: { id_espacio: idEspacio } });
+    }
 
+    async agregarImagenes(idEspacio, urls) {
+        const ultima = await prisma.imagen.aggregate({
+            where: { id_espacio: idEspacio },
+            _max: { orden: true }
+        });
+        const inicio = (ultima._max.orden ?? -1) + 1;
+        await prisma.imagen.createMany({
+            data: urls.map((url, i) => ({ id_espacio: idEspacio, url, orden: inicio + i }))
+        });
+        return await this.findById(idEspacio);
+    }
+
+    async findImagen(idEspacio, idImagen) {
+        return await prisma.imagen.findFirst({ where: { id_imagen: idImagen, id_espacio: idEspacio } });
+    }
+
+    async deleteImagen(idImagen) {
+        await prisma.imagen.delete({ where: { id_imagen: idImagen } });
+    }
     async delete(id) {
         await prisma.espacio.delete({ where: { id_espacio: id } });
     }

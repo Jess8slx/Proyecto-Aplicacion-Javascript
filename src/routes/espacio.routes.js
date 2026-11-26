@@ -13,5 +13,7 @@ router.get('/:id', asyncHandler((req, res) => espacioController.obtenerPorId(req
 router.post('/', verificarToken, verificarRol(1), upload.array('imagenes', 5), asyncHandler((req, res) => espacioController.crear(req, res)));
 router.put('/:id', verificarToken, verificarRol(1), asyncHandler((req, res) => espacioController.actualizar(req, res)));
 router.put('/:id/facilidades', verificarToken, verificarRol(1), asyncHandler((req, res) => espacioController.asignarFacilidades(req, res)));
+router.post('/:id/imagenes', verificarToken, verificarRol(1), upload.array('imagenes', 5), asyncHandler((req, res) => espacioController.agregarImagenes(req, res)));
+router.delete('/:id/imagenes/:idImagen', verificarToken, verificarRol(1), asyncHandler((req, res) => espacioController.eliminarImagen(req, res)));
 
 module.exports = router;

@@ -1,5 +1,6 @@
 const espacioService = require('../services/espacio.service');
 const fs = require('fs/promises');
+const path = require('path');
 
 
 const aBooleano = (valor) => valor === true || valor === 'true';
@@ -57,6 +58,26 @@ class EspacioController {
     async estadisticas(req, res) {
         const datos = await reservaService.estadisticas(req.query.desde, req.query.hasta);
         res.json({ success: true, data: datos });
+    }
+
+    async agregarImagenes(req, res) {
+        const archivos = req.files || [];
+        try {
+            const urls = archivos.map((archivo) => `/uploads/${archivo.filename}`);
+            const espacio = await espacioService.agregarImagenes(req.params.id, urls);
+            res.status(201).json({ success: true, data: espacio });
+        } catch (error) {
+            // Si falló la validación, borrar lo que multer ya guardó
+            await Promise.all(archivos.map((a) => fs.unlink(a.path).catch(() => { })));
+            throw error;
+        }
+    }
+
+    async eliminarImagen(req, res) {
+        const url = await espacioService.eliminarImagen(req.params.id, req.params.idImagen);
+        const archivo = path.join(__dirname, '..', '..', 'uploads', path.basename(url));
+        await fs.unlink(archivo).catch(() => { });
+        res.status(204).end();
     }
 
 
