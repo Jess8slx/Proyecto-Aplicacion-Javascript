@@ -11,3 +11,8 @@ export function listarMisReservas(token) {
 export function cancelarReserva(id, token) {
     return peticion(`/api/reservas/${id}/cancelar`, { metodo: 'PATCH', token });
 }
+
+export function obtenerEstadisticas(desde, hasta, token) {
+    const consulta = new URLSearchParams({ desde, hasta });
+    return peticion(`/api/reservas/estadisticas?${consulta}`, { token });
+}

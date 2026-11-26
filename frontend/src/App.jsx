@@ -7,6 +7,11 @@ import LoginPage from './pages/LoginPage';
 import MisReservasPage from './pages/MisReservasPage';
 import RegisterPage from './pages/RegisterPage';
 import PerfilPage from './pages/PerfilPage';
+import AdminLayout from './components/AdminLayout';
+import AdminOcupacionPage from './pages/admin/AdminOcupacionPage';
+import AdminFacilidadesPage from './pages/admin/AdminFacilidadesPage';
+import AdminHorarioPage from './pages/admin/AdminHorarioPage';
+
 
 export default function App() {
   return (
@@ -25,6 +30,16 @@ export default function App() {
           path="/perfil"
           element={<RutaProtegida><PerfilPage /></RutaProtegida>}
         />
+        <Route
+          path="/admin"
+          element={<RutaProtegida soloAdmin><AdminLayout /></RutaProtegida>}
+        >
+          <Route index element={<AdminOcupacionPage />} />
+
+          <Route path="facilidades" element={<AdminFacilidadesPage />} />
+          <Route path="horario" element={<AdminHorarioPage />} />
+
+        </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

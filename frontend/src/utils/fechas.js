@@ -77,3 +77,18 @@ export function rangoUTC(desdeTexto, hastaTexto) {
     if (!desde || !hasta || hasta < desde) return null;
     return { desde: desde.toISOString(), hasta: sumarDias(hasta, 1).toISOString() };
 }
+
+// '2026-11' -> del primer día local del mes al primer día local del mes siguiente, en UTC
+export function rangoMesUTC(texto) {
+    if (typeof texto !== 'string' || !/^\d{4}-\d{2}$/.test(texto)) return null;
+    const [anio, mes] = texto.split('-').map(Number);
+    if (mes < 1 || mes > 12) return null;
+    return {
+        desde: new Date(anio, mes - 1, 1).toISOString(),
+        hasta: new Date(anio, mes, 1).toISOString()
+    };
+}
+
+export function mesATexto(fecha) {
+    return `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}`;
+}

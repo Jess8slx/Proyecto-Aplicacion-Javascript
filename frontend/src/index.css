@@ -21,7 +21,8 @@
    17. Reserva: calendario y formulario (página de detalle)
    18. Mis reservas
    19. Login, registro y perfil
-   20. Movimiento reducido (accesibilidad)
+   20. Panel de administración
+   21. Movimiento reducido (accesibilidad)
    ========================================================================== */
 
 
@@ -405,6 +406,70 @@ a {
 
 .cuenta-item-salir:hover {
   background: #fdecec;
+}
+
+/* --- Enlaces del administrador (en la barra superior) --- */
+.encabezado-nav {
+  align-self: stretch;
+  display: flex;
+  gap: 0.25rem;
+  min-width: 0;
+  margin: 0 auto 0 2rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.encabezado-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.enlace-admin {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--tinta-suave);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.enlace-admin:hover {
+  color: var(--tinta);
+}
+
+.enlace-admin::after {
+  content: '';
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--degradado);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s ease;
+}
+
+.enlace-admin[aria-current='page'] {
+  color: var(--tinta);
+}
+
+.enlace-admin[aria-current='page']::after {
+  transform: scaleX(1);
+}
+
+@media (max-width: 760px) {
+  .encabezado-admin .marca-texto {
+    display: none;
+  }
+
+  .encabezado-nav {
+    margin-left: 0.5rem;
+  }
 }
 
 @media (max-width: 640px) {
@@ -2126,9 +2191,786 @@ a {
   font-size: 1.15rem;
 }
 
+/* ==========================================================================
+   20. PANEL DE ADMINISTRACIÓN
+   Contenedor, encabezados, tarjetas, métricas, barras de ocupación,
+   facilidades y horario.
+   Componentes: AdminLayout.jsx, pages/admin/*
+   Reglas de diseño del panel:
+   - Encabezados de página: translúcidos (solo texto sobre el fondo).
+   - Tarjetas con datos o controles: blancas y sólidas.
+   ========================================================================== */
+
+/* --- Contenedor y fondo --- */
+.admin {
+  --error-oscuro: #7f1d1a;
+  --error-fondo: #fdecec;
+  min-height: calc(100vh - var(--alto-encabezado));
+}
+
+
+body:has(.admin) {
+  background-image: var(--fondo-planes);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+.admin-interior {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 4rem) var(--margen-lateral);
+}
+
+/* --- Encabezado de página (translúcido) --- */
+.admin-cabecera {
+  margin-bottom: 1.5rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 20px;
+}
+
+.admin-cabecera h1 {
+  margin: 0 0 0.5rem;
+  font-family: var(--fuente-titulo);
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.admin-cabecera p {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--tinta);
+  text-wrap: pretty;
+}
+
+/* Selector de mes (dentro del encabezado de Ocupación) */
+.admin-periodo {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+/* --- Estados comunes --- */
+.admin-estado {
+  color: var(--tinta-suave);
+}
+
+.admin-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 1rem 1.25rem;
+  background: #fff;
+  border: 1px solid var(--error);
+  border-radius: 12px;
+  color: var(--error);
+}
+
+.admin-error p {
+  margin: 0;
+}
+
+.aviso-suave {
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+  color: var(--tinta-suave);
+}
+
+.aviso-error {
+  margin-top: 1rem;
+  font-weight: 600;
+  color: var(--error);
+}
+
+.campo-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--error);
+}
+
+.admin-nota {
+  margin: 1.5rem 0 0;
+  font-size: 0.9rem;
+  color: var(--tinta-suave);
+}
+
+/* --- Panel blanco contenedor (datos y controles) --- */
+.admin-panel {
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  background: #fff;
+  border: 1.5px solid var(--linea);
+  border-radius: 20px;
+}
+
+/* Paneles apilados directamente en la página (p. ej. Facilidades) */
+.admin-interior>.admin-panel+.admin-panel {
+  margin-top: 1.5rem;
+}
+
+.admin-panel h2 {
+  margin: 0 0 1.5rem;
+  font-family: var(--fuente-titulo);
+  font-size: 1.6rem;
+}
+
+/* Título con acciones a la derecha; va después de .admin-panel h2 para ganarle */
+.panel-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.panel-cabecera h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.panel-pie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+/* --- Campos de formulario del panel --- */
+.admin-periodo input,
+.admin-panel input[type='text'],
+.horario-horas input[type='time'] {
+  font: inherit;
+  color: var(--tinta);
+  caret-color: var(--tinta);
+  background: #fff;
+  border: 1.5px solid var(--linea);
+  border-radius: 12px;
+  padding: 0.55rem 0.75rem;
+}
+
+.admin-periodo input {
+  font-weight: 400;
+}
+
+.admin-panel input[type='text'] {
+  background: var(--fondo);
+}
+
+.admin-periodo input:focus-visible,
+.admin-panel input[type='text']:focus-visible,
+.horario-horas input:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 2px;
+  border-color: var(--tinta);
+}
+
+.horario-horas input[type='time']:disabled {
+  opacity: 0.45;
+}
+
+/* --- Botones del panel --- */
+.boton-chico {
+  padding: 0.4rem 1rem;
+  font-size: 0.9rem;
+}
+
+.boton-peligro {
+  background: var(--error);
+  border-color: var(--error);
+}
+
+.boton-peligro:hover:not(:disabled) {
+  background: var(--error-oscuro);
+  border-color: var(--error-oscuro);
+}
+
+/* --- Tarjetas de métricas --- */
+.metricas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+}
+
+.metrica {
+  padding: 1.5rem;
+  background: #fff;
+  border: 1.5px solid var(--linea);
+  border-radius: 28px;
+}
+
+.metrica-titulo {
+  margin: 0;
+  font-weight: 600;
+  color: var(--tinta-suave);
+}
+
+.metrica-valor {
+  margin: 0.35rem 0 0;
+  font-family: var(--fuente-titulo);
+  font-weight: 600;
+  font-size: clamp(2rem, 3.5vw, 2.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.metrica-nota {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  color: var(--tinta-suave);
+}
+
+/* --- Chips para filtrar por tipo --- */
+.admin-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.filtro-tipo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 1.1rem 0.5rem 0.7rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--tinta);
+  background: #fff;
+  border: 1.5px solid var(--linea);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.filtro-tipo:first-child {
+  padding-left: 1.1rem;
+}
+
+.filtro-tipo:hover {
+  border-color: var(--tinta);
+}
+
+.filtro-tipo:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 2px;
+}
+
+.filtro-tipo[aria-pressed='true'] {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: #fff;
+}
+
+.filtro-tipo-cantidad {
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+/* --- Barras de ocupación --- */
+.barras {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.barra-fila {
+  display: grid;
+  grid-template-columns: minmax(10rem, 15rem) 1fr minmax(13rem, auto);
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  animation: entrar-fila 0.45s ease-out both;
+  animation-delay: var(--retraso, 0ms);
+}
+
+.barra-titulo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.barra-nombre {
+  font-family: var(--fuente-titulo);
+  font-weight: 600;
+  font-size: 1.15rem;
+}
+
+.barra-tipo {
+  padding: 0.1rem 0.7rem;
+  border-radius: 999px;
+  background: var(--tono);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.barra-estado {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--error);
+}
+
+.barra-pista {
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--linea);
+}
+
+.barra-relleno {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--tinta);
+  animation: crecer-barra 0.8s cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation-delay: calc(var(--retraso, 0ms) + 120ms);
+}
+
+.barra-datos {
+  margin: 0;
+  text-align: right;
+  color: var(--tinta-suave);
+}
+
+.barra-datos strong {
+  font-size: 1.1rem;
+  color: var(--tinta);
+}
+
+.barra-inactiva .barra-nombre {
+  color: var(--tinta-suave);
+}
+
+/* En pantallas angostas cada fila se apila: nombre, barra y datos */
+@media (max-width: 860px) {
+  .barra-fila {
+    grid-template-columns: 1fr;
+  }
+
+  .barra-datos {
+    text-align: left;
+  }
+}
+
+/* --- Facilidades --- */
+.faci-nueva {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.faci-nueva input {
+  flex: 1 1 16rem;
+  max-width: 28rem;
+}
+
+.faci-lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.faci-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--linea);
+  animation: entrar-fila 0.35s ease-out both;
+}
+
+.faci-fila:first-child {
+  border-top: 0;
+}
+
+.faci-datos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.faci-nombre {
+  font-family: var(--fuente-titulo);
+  font-weight: 600;
+  font-size: 1.2rem;
+}
+
+.faci-usos {
+  padding: 0.15rem 0.75rem;
+  border-radius: 999px;
+  background: var(--lavanda);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.faci-sin-uso {
+  background: var(--linea);
+  color: var(--tinta-suave);
+}
+
+.faci-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.faci-edicion {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.faci-edicion input {
+  flex: 1 1 14rem;
+  max-width: 24rem;
+}
+
+.fila-confirmar {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--error-fondo);
+  border-radius: 14px;
+}
+
+.fila-confirmar p {
+  flex: 1 1 16rem;
+  margin: 0;
+}
+
+/* --- Horario: estructura --- */
+.horario-grid {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.horario-grid>* {
+  min-width: 0;
+}
+
+@media (min-width: 1000px) {
+  .horario-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+}
+
+/* --- Horario: semana --- */
+.horario-filas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.horario-fila {
+  display: grid;
+  grid-template-columns: 6.5rem auto 5rem 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.horario-fila:last-child {
+  border-bottom: 0;
+}
+
+.horario-dia {
+  font-weight: 700;
+}
+
+.horario-estado {
+  font-size: 0.9rem;
+  color: var(--tinta-suave);
+}
+
+.es-cerrado .horario-dia {
+  color: var(--tinta-suave);
+}
+
+.horario-horas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@media (max-width: 520px) {
+  .horario-fila {
+    grid-template-columns: 1fr auto;
+  }
+
+  .horario-estado {
+    display: none;
+  }
+
+  .horario-horas {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Interruptor abierto/cerrado */
+.interruptor {
+  position: relative;
+  width: 46px;
+  height: 28px;
+  padding: 0;
+  cursor: pointer;
+  background: transparent;
+  border: 2px solid var(--tinta-suave);
+  border-radius: 999px;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.interruptor span {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--tinta-suave);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s;
+}
+
+.interruptor[aria-checked='true'] {
+  background: var(--tinta);
+  border-color: var(--tinta);
+}
+
+.interruptor[aria-checked='true'] span {
+  background: #fff;
+  transform: translateX(18px);
+}
+
+.interruptor:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+/* --- Horario: calendario de días especiales --- */
+.calendario-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.calendario-mes {
+  min-width: 9.5rem;
+  text-align: center;
+  font-weight: 700;
+}
+
+.calendario-dias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.dia-nombre {
+  padding-bottom: 0.25rem;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--tinta-suave);
+}
+
+.dia {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  min-height: 3.75rem;
+  padding: 0.4rem;
+  font: inherit;
+  color: var(--tinta);
+  background: #fff;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.dia:hover {
+  border-color: var(--tinta-suave);
+}
+
+.dia:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 2px;
+}
+
+.dia-numero {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.dia small {
+  font-size: 0.68rem;
+  line-height: 1.2;
+  color: var(--tinta-suave);
+}
+
+.dia-cerrado {
+  background: var(--fondo-suave);
+  color: var(--tinta-suave);
+}
+
+.dia-reducido {
+  background: var(--durazno);
+}
+
+.dia-reducido small {
+  color: var(--tinta);
+}
+
+/* Punto en la esquina: el día tiene una excepción propia */
+.dia-especial::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tinta);
+}
+
+.dia-seleccionado {
+  border-color: var(--tinta);
+  box-shadow: inset 0 0 0 1px var(--tinta);
+}
+
+.calendario-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
+
+.calendario-leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.muestra {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+}
+
+.muestra-abierto {
+  background: #fff;
+}
+
+.muestra-cerrado {
+  background: var(--fondo-suave);
+}
+
+.muestra-reducido {
+  background: var(--durazno);
+}
+
+.punto {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tinta);
+}
+
+/* Editor del día seleccionado */
+.dia-editor {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  padding: 1.25rem;
+  background: var(--fondo-suave);
+  border-radius: 16px;
+  animation: aparecer 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dia-editor h3 {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: 1.1rem;
+}
+
+.opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.opciones label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.opciones input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--tinta);
+}
+
+.campo-texto {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.campo-texto input[type='text'] {
+  font-weight: 400;
+}
+
+/* --- Animaciones del panel --- */
+@keyframes entrar-fila {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes crecer-barra {
+  from {
+    width: 0;
+  }
+}
 
 /* ==========================================================================
-   20. MOVIMIENTO REDUCIDO (ACCESIBILIDAD)
+   21. MOVIMIENTO REDUCIDO (ACCESIBILIDAD)
    Si la persona pidió menos movimiento en su sistema, se apagan animaciones.
    Debe quedar al final del archivo.
    ========================================================================== */

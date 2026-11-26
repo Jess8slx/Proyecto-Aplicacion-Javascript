@@ -12,3 +12,5 @@ const buscarTipo = (clave) => TIPOS.find((tipo) => tipo.clave === clave);
 export const tonoDelTipo = (clave) => buscarTipo(clave)?.tono ?? TONO_POR_DEFECTO;
 
 export const etiquetaSingular = (clave) => buscarTipo(clave)?.singular ?? clave.replaceAll('_', ' ');
+
+export const etiquetaPlural = (clave) => buscarTipo(clave)?.plural ?? etiquetaSingular(clave);
