@@ -121,3 +121,22 @@ model RefreshToken {
   @@index([id_usuario])
   @@map("refresh_tokens")
 }
+
+model HorarioSemanal {
+  dia_semana    Int      @id // 0 = domingo ... 6 = sábado
+  hora_apertura DateTime @db.Time()
+  hora_cierre   DateTime @db.Time()
+  cerrado       Boolean  @default(false)
+
+  @@map("horario_semanal")
+}
+
+model DiaEspecial {
+  fecha         DateTime  @id @db.Date
+  cerrado       Boolean   @default(true)
+  hora_apertura DateTime? @db.Time()
+  hora_cierre   DateTime? @db.Time()
+  motivo        String?
+
+  @@map("dias_especiales")
+}
