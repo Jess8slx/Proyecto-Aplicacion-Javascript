@@ -2,6 +2,7 @@ const espacioRepository = require('../repositories/espacio.repository');
 const facilidadRepository = require('../repositories/facilidad.repository');
 const { crearError, parsearFechaUTC } = require('../utils/validaciones');
 
+
 const ESPACIO_ACTIVO = 1;
 const RESERVA_CONFIRMADA = 1;
 const MAX_FACILIDADES_FILTRO = 20;
@@ -100,6 +101,9 @@ class EspacioService {
 
     async listarResumen() {
         return await espacioRepository.findResumen();
+    }
+    async listarTodos() {
+        return await espacioRepository.findTodos();
     }
 
     async obtenerPorId(id) {

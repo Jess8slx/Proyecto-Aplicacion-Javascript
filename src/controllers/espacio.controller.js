@@ -10,6 +10,9 @@ class EspacioController {
         const { data, meta } = await espacioService.listar(req.query.page, req.query.limit, req.query);
         res.json({ success: true, data, meta });
     }
+    async listarTodos(req, res) {
+        res.json({ success: true, data: await espacioService.listarTodos() });
+    }
 
     async obtenerPorId(req, res) {
         const espacio = await espacioService.obtenerPorId(req.params.id);

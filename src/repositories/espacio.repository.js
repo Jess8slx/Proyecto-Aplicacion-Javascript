@@ -84,6 +84,15 @@ class EspacioRepository {
     async deleteImagen(idImagen) {
         await prisma.imagen.delete({ where: { id_imagen: idImagen } });
     }
+
+    async findTodos() {
+        const datos = await prisma.espacio.findMany({
+            orderBy: { nombre: 'asc' },
+            include: incluirRelaciones
+        });
+        return datos.map(aplanar);
+    }
+
     async delete(id) {
         await prisma.espacio.delete({ where: { id_espacio: id } });
     }

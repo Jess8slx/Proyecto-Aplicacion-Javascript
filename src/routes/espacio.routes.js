@@ -8,6 +8,7 @@ const { verificarRol } = require('../middlewares/rol.middleware');
 const { upload } = require('../middlewares/upload.middleware');
 
 router.get('/', asyncHandler((req, res) => espacioController.listar(req, res)));
+router.get('/admin/todos', verificarToken, verificarRol(1), asyncHandler((req, res) => espacioController.listarTodos(req, res)));
 router.get('/:id/ocupacion', asyncHandler((req, res) => reservaController.ocupacion(req, res)));
 router.get('/:id', asyncHandler((req, res) => espacioController.obtenerPorId(req, res)));
 router.post('/', verificarToken, verificarRol(1), upload.array('imagenes', 5), asyncHandler((req, res) => espacioController.crear(req, res)));
