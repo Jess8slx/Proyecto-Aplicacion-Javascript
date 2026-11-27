@@ -11,6 +11,8 @@ import AdminLayout from './components/AdminLayout';
 import AdminOcupacionPage from './pages/admin/AdminOcupacionPage';
 import AdminFacilidadesPage from './pages/admin/AdminFacilidadesPage';
 import AdminHorarioPage from './pages/admin/AdminHorarioPage';
+import AdminEspaciosPage from './pages/admin/AdminEspaciosPage';
+import AdminEspacioFormPage from './pages/admin/AdminEspacioFormPage';
 
 
 export default function App() {
@@ -38,6 +40,9 @@ export default function App() {
 
           <Route path="facilidades" element={<AdminFacilidadesPage />} />
           <Route path="horario" element={<AdminHorarioPage />} />
+          <Route path="espacios" element={<AdminEspaciosPage />} />
+          <Route path="espacios/nuevo" element={<AdminEspacioFormPage />} />
+          <Route path="espacios/:id" element={<AdminEspacioFormPage />} />
 
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
