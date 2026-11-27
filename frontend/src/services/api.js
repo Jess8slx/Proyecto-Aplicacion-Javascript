@@ -6,13 +6,16 @@ export function urlImagen(ruta) {
 
 export async function peticion(ruta, { metodo = 'GET', cuerpo, token } = {}) {
     const headers = {};
-    if (cuerpo) headers['Content-Type'] = 'application/json';
+    const esFormulario = cuerpo instanceof FormData;
+
+    // Con FormData el navegador pone el Content-Type (incluye el "boundary"); no se fija a mano
+    if (cuerpo && !esFormulario) headers['Content-Type'] = 'application/json';
     if (token) headers.Authorization = `Bearer ${token}`;
 
     const respuesta = await fetch(`${API_URL}${ruta}`, {
         method: metodo,
         headers,
-        body: cuerpo ? JSON.stringify(cuerpo) : undefined
+        body: !cuerpo ? undefined : esFormulario ? cuerpo : JSON.stringify(cuerpo)
     });
 
     const datos = await respuesta.json().catch(() => null);
