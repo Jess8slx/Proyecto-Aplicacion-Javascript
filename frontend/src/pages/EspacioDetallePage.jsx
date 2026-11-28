@@ -8,6 +8,8 @@ import FormularioReserva from '../components/FormularioReserva';
 import { etiquetaSingular, tonoDelTipo } from '../utils/tipos';
 import { formatearPrecio } from '../utils/precios';
 import { inicioDelDia, primerDiaDelMes, sumarDias } from '../utils/fechas';
+import { obtenerHorario } from '../services/horarioService';
+
 
 const DIAS_VENTANA = 60;
 const ESPACIO_ACTIVO = 1;
@@ -23,6 +25,7 @@ export default function EspacioDetallePage() {
 
     const [datos, setDatos] = useState({ id: null, espacio: null, error: '' });
     const [ocupacion, setOcupacion] = useState({ clave: null, reservas: [], error: false });
+    const [horario, setHorario] = useState(null);
 
     useEffect(() => {
         let cancelado = false;
@@ -39,6 +42,23 @@ export default function EspacioDetallePage() {
             cancelado = true;
         };
     }, [id]);
+
+    useEffect(() => {
+        let cancelado = false;
+
+        obtenerHorario()
+            .then((respuesta) => {
+                const datos = respuesta?.data ?? respuesta;
+                if (!cancelado && datos?.semanal && datos?.especiales) setHorario(datos);
+            })
+            .catch(() => {
+                // Sin horario el calendario usa las horas de siempre; el servidor valida al reservar
+            });
+
+        return () => {
+            cancelado = true;
+        };
+    }, []);
 
     const claveOcupacion = `${id}|${mes.getTime()}|${refrescos}`;
 
@@ -168,6 +188,7 @@ export default function EspacioDetallePage() {
                             mes={mes}
                             hoy={inicioDelDia(ahora)}
                             reservas={ocupacion.reservas}
+                            horario={horario}
                             cargando={!ocupacionLista}
                             seleccionado={dia}
                             puedeRetroceder={mes.getTime() > primerDiaDelMes(ahora).getTime()}
@@ -188,6 +209,7 @@ export default function EspacioDetallePage() {
                                 espacio={espacio}
                                 dia={dia}
                                 reservas={ocupacion.reservas}
+                                horario={horario}
                                 ahora={ahora}
                                 alCambiar={() => setRefrescos((n) => n + 1)}
                             />

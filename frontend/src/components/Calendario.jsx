@@ -1,15 +1,19 @@
+import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
     estadoDelDia, formatearFecha, formatearHora, inicioDelDia,
     mismoDia, sumarDias, tramosDelDia
 } from '../utils/fechas';
+import { horaTexto, horarioDelDia, notaDelDia } from '../utils/horario';
 
 const DIAS_SEMANA = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
-const ETIQUETA_ESTADO = { libre: 'libre', parcial: 'con reservas', ocupado: 'ocupado' };
+const BLOQUEADOS = ['pasado', 'cerrado', 'ocupado'];
 
 export default function Calendario({
-    mes, hoy, reservas, cargando, seleccionado, puedeRetroceder, alSeleccionar, alCambiarMes
+    mes, hoy, reservas, horario, cargando, seleccionado, puedeRetroceder, alSeleccionar, alCambiarMes
 }) {
+    const [aviso, setAviso] = useState('');
+
     const anio = mes.getFullYear();
     const numeroMes = mes.getMonth();
     const desplazamiento = (new Date(anio, numeroMes, 1).getDay() + 6) % 7;
@@ -24,6 +28,22 @@ export default function Calendario({
     const tramos = seleccionado ? tramosDelDia(seleccionado, reservas) : [];
     const inicioSeleccion = seleccionado ? inicioDelDia(seleccionado) : null;
     const finSeleccion = seleccionado ? sumarDias(inicioSeleccion, 1) : null;
+    const infoSeleccion = seleccionado ? horarioDelDia(seleccionado, horario) : null;
+
+    const cambiarMes = (delta) => {
+        setAviso('');
+        alCambiarMes(delta);
+    };
+
+    const pulsar = (dia, bloqueado, texto) => {
+        if (cargando) return;
+        if (bloqueado) {
+            setAviso(texto);
+            return;
+        }
+        setAviso('');
+        alSeleccionar(dia);
+    };
 
     return (
         <div className="calendario">
@@ -31,7 +51,7 @@ export default function Calendario({
                 <button
                     type="button"
                     className="boton boton-secundario boton-icono"
-                    onClick={() => alCambiarMes(-1)}
+                    onClick={() => cambiarMes(-1)}
                     disabled={!puedeRetroceder}
                     aria-label="Mes anterior"
                 >
@@ -41,7 +61,7 @@ export default function Calendario({
                 <button
                     type="button"
                     className="boton boton-secundario boton-icono"
-                    onClick={() => alCambiarMes(1)}
+                    onClick={() => cambiarMes(1)}
                     aria-label="Mes siguiente"
                 >
                     <ChevronRight size={20} aria-hidden="true" />
@@ -57,12 +77,24 @@ export default function Calendario({
                     if (!dia) return <span key={`vacio-${indice}`} />;
 
                     const pasado = dia < hoy;
-                    const estado = pasado ? 'libre' : estadoDelDia(dia, reservas);
+                    const info = horarioDelDia(dia, horario);
+
+                    let estado;
+                    if (pasado) estado = 'pasado';
+                    else if (info.cerrado) estado = 'cerrado';
+                    else estado = estadoDelDia(dia, reservas, info.apertura, info.cierre);
+
+                    const bloqueado = BLOQUEADOS.includes(estado);
                     const elegido = Boolean(seleccionado) && mismoDia(dia, seleccionado);
                     const fechaCorta = dia.toLocaleDateString('es-GT', { day: 'numeric', month: 'long' });
+                    const nota = notaDelDia(estado, info);
+
+                    // Los tooltips de los bordes se abren hacia adentro para no salirse de la tarjeta
+                    const columna = indice % 7;
+                    const lado = columna <= 1 ? 'izq' : columna >= 5 ? 'der' : undefined;
 
                     const clases = ['dia', `dia-${estado}`];
-                    if (pasado) clases.push('dia-pasado');
+                    if (info.especial && !pasado) clases.push('dia-especial');
                     if (mismoDia(dia, hoy)) clases.push('dia-hoy');
 
                     return (
@@ -70,10 +102,12 @@ export default function Calendario({
                             key={dia.getTime()}
                             type="button"
                             className={clases.join(' ')}
-                            disabled={pasado || cargando || estado === 'ocupado'}
-                            aria-pressed={elegido}
-                            aria-label={`${fechaCorta}, ${pasado ? 'fecha pasada' : ETIQUETA_ESTADO[estado]}`}
-                            onClick={() => alSeleccionar(dia)}
+                            aria-disabled={bloqueado || cargando}
+                            aria-pressed={bloqueado ? undefined : elegido}
+                            aria-label={`${fechaCorta}. ${nota}`}
+                            data-nota={nota}
+                            data-lado={lado}
+                            onClick={() => pulsar(dia, bloqueado, `${fechaCorta}: ${nota}`)}
                         >
                             {dia.getDate()}
                         </button>
@@ -85,11 +119,21 @@ export default function Calendario({
                 <li><span className="leyenda-muestra" /> Libre</li>
                 <li><span className="leyenda-muestra leyenda-parcial" /> Con reservas</li>
                 <li><span className="leyenda-muestra leyenda-ocupado" /> Ocupado</li>
+                <li><span className="leyenda-muestra leyenda-cerrado" /> Cerrado</li>
+                <li><span className="leyenda-muestra leyenda-especial" /> Horario especial</li>
+                <li><span className="leyenda-muestra leyenda-pasado" /> Pasado</li>
             </ul>
+
+            {aviso && <p className="calendario-aviso" role="status">{aviso}</p>}
 
             {seleccionado && (
                 <div className="calendario-detalle">
                     <p className="calendario-detalle-titulo">{formatearFecha(seleccionado)}</p>
+                    <p>
+                        {infoSeleccion.especial ? 'Horario especial' : 'Horario'}:{' '}
+                        {horaTexto(infoSeleccion.apertura)} a {horaTexto(infoSeleccion.cierre)}
+                        {infoSeleccion.motivo ? ` (${infoSeleccion.motivo})` : ''}
+                    </p>
                     {tramos.length === 0 ? (
                         <p>Sin reservas ese día.</p>
                     ) : (

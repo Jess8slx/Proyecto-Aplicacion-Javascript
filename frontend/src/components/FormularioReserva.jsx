@@ -3,17 +3,13 @@ import { Link, useLocation } from 'react-router';
 import { useAuth } from '../context/useAuth';
 import { crearReserva } from '../services/reservaService';
 import { formatearPrecio } from '../utils/precios';
-import {
-    HORA_APERTURA, HORA_CIERRE, MS_DIA,
-    formatearFecha, formatearHora, inicioDelDia, solapa, sumarDias
-} from '../utils/fechas';
+import { MS_DIA, formatearFecha, formatearHora, inicioDelDia, solapa, sumarDias } from '../utils/fechas';
+import { horaTexto, horarioDelDia } from '../utils/horario';
 
 const TIPO_HORA = 1;
 const TIPO_DIA = 2;
 const MAX_HORAS = 8;
 const MAX_DIAS = 7;
-
-const HORAS_DEL_DIA = Array.from({ length: HORA_CIERRE - HORA_APERTURA }, (_, i) => HORA_APERTURA + i);
 
 const conCeros = (hora) => `${String(hora).padStart(2, '0')}:00`;
 
@@ -28,9 +24,9 @@ function describirReserva({ tipo, inicio, fin }) {
     return `${formatearFecha(desde)}, de ${formatearHora(desde)} a ${formatearHora(hasta)}`;
 }
 
-function calcularRango({ dia, esPorHora, horaInicio, horas, dias }) {
+function calcularRango({ dia, esPorHora, horaInicio, horas, dias, cierre }) {
     if (esPorHora) {
-        const maxHoras = Math.min(MAX_HORAS, HORA_CIERRE - horaInicio);
+        const maxHoras = Math.min(MAX_HORAS, Math.floor(cierre - horaInicio));
         const cantidad = Math.min(horas, maxHoras);
         return {
             inicio: new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), horaInicio),
@@ -44,12 +40,12 @@ function calcularRango({ dia, esPorHora, horaInicio, horas, dias }) {
     return { inicio, fin: sumarDias(inicio, dias), cantidad: dias };
 }
 
-export default function FormularioReserva({ espacio, dia, reservas, ahora, alCambiar }) {
+export default function FormularioReserva({ espacio, dia, reservas, horario, ahora, alCambiar }) {
     const { estaAutenticado, token, cerrarSesion } = useAuth();
     const location = useLocation();
 
     const [tipo, setTipo] = useState(espacio.permite_hora ? TIPO_HORA : TIPO_DIA);
-    const [horaInicio, setHoraInicio] = useState(HORA_APERTURA);
+    const [horaInicio, setHoraInicio] = useState(0);
     const [horas, setHoras] = useState(1);
     const [dias, setDias] = useState(1);
     const [enviando, setEnviando] = useState(false);
@@ -73,29 +69,55 @@ export default function FormularioReserva({ espacio, dia, reservas, ahora, alCam
         return <p className="reserva-vacia">Elige un día en el calendario para ver horarios y calcular el precio.</p>;
     }
 
+    const infoDia = horarioDelDia(dia, horario);
+
+    if (infoDia.cerrado) {
+        return (
+            <p className="reserva-vacia" role="status">
+                {infoDia.motivo
+                    ? `El ${formatearFecha(dia)} estamos cerrados: ${infoDia.motivo}.`
+                    : `El ${formatearFecha(dia)} estamos cerrados.`} Elige otro día.
+            </p>
+        );
+    }
+
     const esPorHora = tipo === TIPO_HORA;
 
+    // Horas de inicio posibles: dentro del horario de apertura de ese día y todavía en el futuro
+    const primeraHora = Math.ceil(infoDia.apertura);
+    const ultimaHora = Math.floor(infoDia.cierre) - 1;
+    const horasDelDia = Array.from(
+        { length: Math.max(0, ultimaHora - primeraHora + 1) },
+        (_, i) => primeraHora + i
+    );
+
     const opcionesInicio = esPorHora
-        ? HORAS_DEL_DIA.filter((hora) => new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), hora) > ahora)
+        ? horasDelDia.filter((hora) => new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), hora) > ahora)
         : [];
     const horaElegida = opcionesInicio.includes(horaInicio) ? horaInicio : opcionesInicio[0];
 
     const sinHorarios = esPorHora && horaElegida === undefined;
     const rango = sinHorarios
         ? null
-        : calcularRango({ dia, esPorHora, horaInicio: horaElegida, horas, dias });
+        : calcularRango({ dia, esPorHora, horaInicio: horaElegida, horas, dias, cierre: infoDia.cierre });
     const total = rango
         ? Number(esPorHora ? espacio.precio_hora : espacio.precio_dia) * rango.cantidad
         : 0;
 
     const enPasado = Boolean(rango) && rango.inicio < ahora;
     const ocupado = Boolean(rango) && reservas.some((r) => solapa(rango.inicio, rango.fin, r.inicio, r.fin));
+    const cruzaDiaCerrado =
+        Boolean(rango) && !esPorHora &&
+        Array.from({ length: rango.cantidad }, (_, i) => sumarDias(rango.inicio, i))
+            .some((fecha) => horarioDelDia(fecha, horario).cerrado);
 
     let aviso = '';
     if (sinHorarios) {
         aviso = 'Ya no quedan horarios para este día. Elige otro.';
     } else if (enPasado) {
         aviso = 'El day pass debe empezar a partir de mañana.';
+    } else if (cruzaDiaCerrado) {
+        aviso = 'Alguno de esos días el establecimiento está cerrado. Reduce la cantidad de días o elige otra fecha.';
     } else if (ocupado) {
         aviso = esPorHora
             ? 'Ese horario ya está ocupado. Intenta con otra hora.'
@@ -120,7 +142,7 @@ export default function FormularioReserva({ espacio, dia, reservas, ahora, alCam
         } catch (err) {
             if (err.status === 401) {
                 cerrarSesion();
-                setError('Tu sesión venció. Iniciá sesión de nuevo para reservar.');
+                setError('Tu sesión venció. Inicia sesión de nuevo para reservar.');
             } else {
                 setError(err.message);
                 if (err.status === 409) alCambiar();
@@ -133,6 +155,11 @@ export default function FormularioReserva({ espacio, dia, reservas, ahora, alCam
     return (
         <div>
             <h3>Tu reserva</h3>
+            <p className="nota-zona">
+                {infoDia.especial ? 'Horario especial' : 'Horario'}:{' '}
+                {horaTexto(infoDia.apertura)} a {horaTexto(infoDia.cierre)}
+                {infoDia.motivo ? ` (${infoDia.motivo})` : ''}
+            </p>
 
             {espacio.permite_hora && espacio.permite_dia && (
                 <div className="modalidades" role="group" aria-label="Tipo de reserva">
