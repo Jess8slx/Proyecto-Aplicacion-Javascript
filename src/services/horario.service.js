@@ -9,7 +9,7 @@ const aTiempo = (texto) => new Date(`1970-01-01T${texto}:00.000Z`);
 const aHHMM = (fecha) => (fecha ? fecha.toISOString().slice(11, 16) : null);
 const MS_HORA = 60 * 60 * 1000;
 const MS_DIA = 24 * MS_HORA;
-const OFFSET_HORARIO_MS = 0; // el sistema trabaja en UTC; para hora local de Guatemala sería -6 * MS_HORA
+const OFFSET_HORARIO_MS = -6 * MS_HORA;
 
 const aMinutos = (fecha) => fecha.getUTCHours() * 60 + fecha.getUTCMinutes();
 // Inicio (en ms UTC) del día al que pertenece un instante
