@@ -303,17 +303,17 @@ export default function AdminHorarioPage() {
 
                         <div className="calendario-dias">
                             {CABECERA_CALENDARIO.map((d) => (
-                                <span key={d} className="dia-nombre" aria-hidden="true">{d}</span>
+                                <span key={d} className="hdia-nombre" aria-hidden="true">{d}</span>
                             ))}
                             {celdas.map((dia, indice) => {
                                 if (dia === null) return <span key={`hueco-${indice}`} />;
                                 const texto = clave(mes.anio, mes.mes, dia);
                                 const info = estadoDia(texto);
                                 const clases = [
-                                    'dia',
-                                    `dia-${info.tipo}`,
-                                    info.especial ? 'dia-especial' : '',
-                                    seleccion === texto ? 'dia-seleccionado' : ''
+                                    'hdia',
+                                    `hdia-${info.tipo}`,
+                                    info.especial ? 'hdia-especial' : '',
+                                    seleccion === texto ? 'hdia-seleccionado' : ''
                                 ].join(' ');
                                 return (
                                     <button
@@ -324,18 +324,18 @@ export default function AdminHorarioPage() {
                                         aria-label={`${capitalizar(formatoFecha.format(fechaDeClave(texto)))}${info.etiqueta ? `, ${info.etiqueta}` : ''}${info.especial ? ', día especial' : ''}`}
                                         onClick={() => elegirDia(texto)}
                                     >
-                                        <span className="dia-numero">{dia}</span>
+                                        <span className="hdia-numero">{dia}</span>
                                         {info.etiqueta && <small>{info.etiqueta}</small>}
                                     </button>
                                 );
                             })}
                         </div>
 
-                        <ul className="calendario-leyenda">
+                        <ul className="horario-leyenda">
                             <li><span className="muestra muestra-abierto" /> Abierto</li>
                             <li><span className="muestra muestra-cerrado" /> Cerrado</li>
                             <li><span className="muestra muestra-reducido" /> Horario especial</li>
-                            <li><span className="punto" /> Excepción del día</li>
+                            <li><span className="horario-punto" /> Excepción del día</li>
                         </ul>
 
                         {seleccion && formDia ? (

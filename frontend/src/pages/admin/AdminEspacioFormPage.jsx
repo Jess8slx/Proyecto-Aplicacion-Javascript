@@ -326,7 +326,7 @@ function FormularioEspacio({ id }) {
     return (
         <>
             <header className="admin-cabecera">
-                <Link to="/admin/espacios" className="form-volver">
+                <Link to="/admin/espacios" className="admin-volver">
                     <ChevronLeft size={18} aria-hidden="true" />
                     Volver a espacios
                 </Link>

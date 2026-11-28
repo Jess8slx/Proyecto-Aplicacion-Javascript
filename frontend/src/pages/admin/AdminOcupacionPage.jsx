@@ -5,6 +5,7 @@ import { obtenerEstadisticas } from '../../services/reservaService';
 import { mesATexto, rangoMesUTC } from '../../utils/fechas';
 import { formatearPrecio } from '../../utils/precios';
 import { TIPOS, etiquetaPlural, etiquetaSingular, tonoDelTipo } from '../../utils/tipos';
+import SelectorMes from '../../components/SelectorMes';
 
 const ESPACIO_ACTIVO = 1;
 
@@ -47,8 +48,8 @@ export default function AdminOcupacionPage() {
     const [tipo, setTipo] = useState('todos');
     const [resultado, setResultado] = useState({ mes: null, datos: null, error: '', sesionVencida: false });
 
-    const valido = Boolean(rangoMesUTC(mes));
-    const cargando = valido && resultado.mes !== mes;
+
+    const cargando = resultado.mes !== mes;
     const datos = resultado.mes === mes ? resultado.datos : null;
 
     useEffect(() => {
@@ -96,13 +97,9 @@ export default function AdminOcupacionPage() {
                     <h1>Ocupación</h1>
                     <p>Cómo se usan los espacios durante el mes elegido.</p>
                 </div>
-                <label className="admin-periodo">
-                    Mes
-                    <input type="month" value={mes} onChange={(e) => setMes(e.target.value)} />
-                </label>
+                <SelectorMes valor={mes} alCambiar={setMes} />
             </header>
 
-            {!valido && <p>Elegí un mes para ver las estadísticas.</p>}
             {cargando && <p>Calculando estadísticas...</p>}
             {resultadoActual?.error && <p role="alert">{resultadoActual.error}</p>}
 
@@ -209,8 +206,7 @@ export default function AdminOcupacionPage() {
                         )}
 
                         <p className="admin-nota">
-                            La ocupación se calcula sobre las 24 horas de cada día, porque los horarios de apertura
-                            de cada espacio todavía no están conectados al sistema.
+                            La ocupación se calcula sobre las horas de apertura del establecimiento. Los días cerrados no cuentan.
                         </p>
                     </section>
                 </>
