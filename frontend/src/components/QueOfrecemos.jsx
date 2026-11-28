@@ -10,7 +10,7 @@ const SERVICIOS = [
     {
         icono: ShieldCheck,
         titulo: 'Sin reservas duplicadas',
-        texto: 'Si el horario ya fue tomado, lo sabés en el momento de reservar.'
+        texto: 'Si el horario ya fue tomado, lo sabes en el momento de reservar.'
     },
     {
         icono: Receipt,

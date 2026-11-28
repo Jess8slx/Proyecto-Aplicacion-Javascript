@@ -16,7 +16,7 @@ import { contarFiltros, filtrosAParams, leerFiltros } from '../utils/filtros';
 import { IDS_SECCIONES } from '../utils/secciones';
 import { TIPOS } from '../utils/tipos';
 
-const LIMITE = 4;
+const LIMITE = 3;
 
 export default function CatalogoPage() {
     const [params, setParams] = useSearchParams();
