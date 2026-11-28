@@ -36,13 +36,16 @@ export function tramosDelDia(dia, reservas) {
         }));
 }
 
-// 'libre', 'parcial' (alguna reserva) u 'ocupado' (cubre todo el horario ofrecido)
-export function estadoDelDia(dia, reservas) {
+const MS_HORA = 60 * 60 * 1000;
+
+// 'libre', 'parcial' (alguna reserva) u 'ocupado' (cubre todo el horario abierto de ese día)
+export function estadoDelDia(dia, reservas, apertura = HORA_APERTURA, cierre = HORA_CIERRE) {
     const tramos = tramosDelDia(dia, reservas);
     if (tramos.length === 0) return 'libre';
 
-    const ventanaInicio = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), HORA_APERTURA);
-    const ventanaFin = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), HORA_CIERRE);
+    const base = inicioDelDia(dia).getTime();
+    const ventanaInicio = base + apertura * MS_HORA;
+    const ventanaFin = base + cierre * MS_HORA;
 
     let msOcupados = 0;
     for (const tramo of tramos) {
