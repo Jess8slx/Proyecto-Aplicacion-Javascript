@@ -3776,6 +3776,405 @@ body:has(.admin) {
   }
 }
 
+/* ===== Usuarios ===== */
+.usuarios-herramientas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.usuarios-filtros,
+.reportes-periodos {
+  --tono: var(--lavanda);
+}
+
+.usuarios-busqueda {
+  position: relative;
+  display: block;
+  flex: 1 1 18rem;
+  max-width: 26rem;
+}
+
+.usuarios-busqueda svg {
+  position: absolute;
+  top: 50%;
+  left: 0.9rem;
+  translate: 0 -50%;
+  color: var(--tinta-suave);
+  pointer-events: none;
+}
+
+.usuarios-busqueda input {
+  width: 100%;
+  padding: 0.7rem 1rem 0.7rem 2.6rem;
+  font: inherit;
+  color: var(--tinta);
+  caret-color: var(--tinta);
+  background: #fff;
+  border: 1.5px solid var(--linea);
+  border-radius: 12px;
+}
+
+.usuarios-busqueda input::placeholder {
+  color: var(--tinta-suave);
+  opacity: 1;
+}
+
+.usuarios-busqueda input:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 2px;
+  border-color: var(--tinta);
+}
+
+.usuarios-conteo {
+  margin: 1rem 0 0.75rem;
+  font-size: 0.9rem;
+  color: var(--tinta-suave);
+}
+
+.usuarios-lista {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.usuario-fila {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding: 1rem 1.25rem;
+  background: #fff;
+  border: 1.5px solid var(--linea);
+  border-radius: 16px;
+  transition: border-color 0.2s ease;
+}
+
+.usuario-fila:hover {
+  border-color: var(--tinta-suave);
+}
+
+.usuario-avatar {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-weight: 700;
+  color: var(--tinta);
+  background: var(--lavanda);
+  border-radius: 50%;
+}
+
+.usuario-fila[data-rol='1'] .usuario-avatar {
+  color: #fff;
+  background: var(--tinta);
+}
+
+.usuario-nombre {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-weight: 700;
+  color: var(--tinta);
+}
+
+.usuario-yo {
+  padding: 0.1rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--tinta);
+  background: var(--lavanda);
+  border-radius: 999px;
+}
+
+.usuario-correo,
+.usuario-meta,
+.usuario-nota {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--tinta-suave);
+  overflow-wrap: anywhere;
+}
+
+.usuario-nota {
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+}
+
+.rol-selector {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--fondo-suave);
+  border-radius: 12px;
+}
+
+.rol-selector button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.8rem;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--tinta-suave);
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.rol-selector button:hover:not(:disabled):not([aria-pressed='true']) {
+  color: var(--tinta);
+  background: var(--lavanda);
+}
+
+.rol-selector button[aria-pressed='true'] {
+  color: #fff;
+  background: var(--tinta);
+}
+
+.rol-selector button:disabled {
+  cursor: not-allowed;
+}
+
+.rol-selector button:disabled:not([aria-pressed='true']) {
+  opacity: 0.6;
+}
+
+.rol-selector button:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 2px;
+}
+
+.usuario-confirmar {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 0.85rem 1rem;
+  background: var(--fondo-suave);
+  border-radius: 12px;
+}
+
+.usuario-confirmar p {
+  flex: 1 1 18rem;
+  margin: 0;
+  color: var(--tinta);
+}
+
+.usuario-confirmar-acciones {
+  display: flex;
+  gap: 0.5rem;
+}
+
+@media (max-width: 860px) {
+  .usuario-fila {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .usuario-meta,
+  .usuario-rol {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ===== Reportes ===== */
+.reportes-rango {
+  margin: 0.75rem 0 1.25rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--tinta-suave);
+}
+
+.reportes-graficas {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.reportes-graficas>.admin-panel {
+  margin: 0;
+}
+
+@media (max-width: 1100px) {
+  .reportes-graficas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ranking-puesto {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--tinta);
+  border-radius: 50%;
+}
+
+/* --- Radar de la semana --- */
+.radar {
+  display: block;
+  width: 100%;
+  max-width: 26rem;
+  height: auto;
+  margin: 0 auto;
+}
+
+.radar-anillo {
+  fill: none;
+  stroke: var(--linea);
+  stroke-width: 1;
+}
+
+.radar-eje {
+  stroke: var(--linea);
+  stroke-width: 1;
+}
+
+.radar-escala {
+  font-size: 10px;
+  fill: var(--tinta-suave);
+}
+
+.radar-area {
+  fill: var(--lavanda);
+  fill-opacity: 0.6;
+  stroke: var(--tinta);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.radar-etiqueta {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--tinta-suave);
+  transition: fill 0.2s ease;
+}
+
+.radar-etiqueta-activa {
+  fill: var(--tinta);
+}
+
+.radar-punto {
+  fill: var(--tinta);
+  transition: r 0.15s ease;
+}
+
+.radar-punto-activo {
+  fill: var(--lavanda);
+  stroke: var(--tinta);
+  stroke-width: 3;
+}
+
+.radar-sitio {
+  cursor: pointer;
+}
+
+.radar-sitio:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 2px;
+}
+
+.radar-lectura {
+  margin: 0.75rem 0 0;
+  text-align: center;
+  font-weight: 700;
+  color: var(--tinta);
+}
+
+@keyframes radar-crecer {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .radar-datos {
+    transform-origin: 180px 180px;
+    animation: radar-crecer 0.7s ease-out;
+  }
+}
+
+/* --- Mapa de calor --- */
+.calor-envoltura {
+  overflow-x: auto;
+}
+
+.calor {
+  --calor-fuerte: #9585ec;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.calor th {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--tinta-suave);
+}
+
+.calor tbody th {
+  padding-right: 0.5rem;
+  text-align: left;
+  font-size: 0.85rem;
+}
+
+.calor td {
+  min-width: 2.1rem;
+  height: 2.5rem;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--tinta);
+  background: color-mix(in srgb, var(--calor-fuerte) calc(var(--nivel) * 100%), var(--fondo-suave));
+  border-radius: 8px;
+}
+
+.calor-leyenda {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
+
+.calor-escala {
+  width: 7rem;
+  height: 0.6rem;
+  background: linear-gradient(90deg, var(--fondo-suave), #9585ec);
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+}
+
+.calor-pico {
+  margin: 0.75rem 0 0;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.admin-cabecera .boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 /* ==========================================================================
    21. MOVIMIENTO REDUCIDO (ACCESIBILIDAD)
    Si la persona pidió menos movimiento en su sistema, se apagan animaciones.
