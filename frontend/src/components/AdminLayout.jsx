@@ -1,11 +1,13 @@
 import { NavLink, Outlet } from 'react-router';
-import { Building2, Clock, LayoutDashboard, ListChecks } from 'lucide-react';
+import { Building2, Clock, LayoutDashboard, ListChecks, TrendingUp, Users } from 'lucide-react';
 
 const SECCIONES = [
     { a: '/admin', texto: 'Ocupación', icono: LayoutDashboard, exacta: true },
+    { a: '/admin/reportes', texto: 'Reportes', icono: TrendingUp },
     { a: '/admin/espacios', texto: 'Espacios', icono: Building2 },
     { a: '/admin/horario', texto: 'Horario', icono: Clock },
-    { a: '/admin/facilidades', texto: 'Facilidades', icono: ListChecks }
+    { a: '/admin/facilidades', texto: 'Facilidades', icono: ListChecks },
+    { a: '/admin/usuarios', texto: 'Usuarios', icono: Users }
 ];
 
 export default function AdminLayout() {

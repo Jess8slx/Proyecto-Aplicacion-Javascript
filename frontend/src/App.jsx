@@ -13,6 +13,8 @@ import AdminFacilidadesPage from './pages/admin/AdminFacilidadesPage';
 import AdminHorarioPage from './pages/admin/AdminHorarioPage';
 import AdminEspaciosPage from './pages/admin/AdminEspaciosPage';
 import AdminEspacioFormPage from './pages/admin/AdminEspacioFormPage';
+import AdminUsuariosPage from './pages/admin/AdminUsuariosPage';
+import AdminReportesPage from './pages/admin/AdminReportesPage';
 
 
 export default function App() {
@@ -43,6 +45,8 @@ export default function App() {
           <Route path="espacios" element={<AdminEspaciosPage />} />
           <Route path="espacios/nuevo" element={<AdminEspacioFormPage />} />
           <Route path="espacios/:id" element={<AdminEspacioFormPage />} />
+          <Route path="usuarios" element={<AdminUsuariosPage />} />
+          <Route path="reportes" element={<AdminReportesPage />} />
 
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
