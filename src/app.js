@@ -15,7 +15,7 @@ app.use('/api/usuarios', require('./routes/usuario.routes'));
 app.use('/api/espacios', require('./routes/espacio.routes'));
 app.use('/api/auth', require('./routes/auth.routes'));
 app.use('/api/horario', require('./routes/horario.routes'));
-
+app.use('/api/reportes', require('./routes/reporte.routes'));
 app.use(errorHandler);
 
 module.exports = app;
