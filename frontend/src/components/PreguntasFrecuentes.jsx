@@ -16,7 +16,7 @@ const PREGUNTAS = [
     },
     {
         pregunta: '¿Cómo sé qué horarios están libres?',
-        respuesta: 'En la página de cada espacio hay un calendario de ocupación. También podés usar el filtro "Libre entre estos días" en el listado.'
+        respuesta: 'En la página de cada espacio hay un calendario de ocupación. También puedes usar el filtro "Libre entre estos días" en el listado.'
     },
     {
         pregunta: '¿En qué zona horaria se muestran los horarios?',

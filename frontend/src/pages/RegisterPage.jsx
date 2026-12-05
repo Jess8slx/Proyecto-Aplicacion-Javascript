@@ -73,7 +73,7 @@ export default function RegisterPage() {
                     {cargando ? 'Creando cuenta...' : 'Registrarme'}
                 </button>
             </form>
-            <p>¿Ya tenés cuenta? <Link to="/login">Iniciá sesión</Link></p>
+            <p>¿Ya tienes cuenta? <Link to="/login">Iniciá sesión</Link></p>
         </main>
     );
 }

@@ -12,7 +12,7 @@ export default function RutaProtegida({ children, soloAdmin = false }) {
     if (soloAdmin && !esAdmin) {
         return (
             <main className="contenido pagina-aviso">
-                <h1>No tenés acceso a esta sección</h1>
+                <h1>No tienes acceso a esta sección</h1>
                 <p>Esta sección es solo para administradores.</p>
                 <Link to="/" className="boton">Volver a los espacios</Link>
             </main>
