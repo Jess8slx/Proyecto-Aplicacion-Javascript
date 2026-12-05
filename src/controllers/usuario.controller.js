@@ -28,18 +28,23 @@ class UsuarioController {
 
     async actualizarPerfil(req, res) {
         const nuevosDatos = req.body;
-        const usuario = await usuarioService.actualizarPerfil(req.params.id, nuevosDatos);
+        const usuario = await usuarioService.actualizarPerfil(req.params.id, nuevosDatos, req.usuario);
         const { password_hash, ...usuarioSinPassword } = usuario;
         res.json({ success: true, data: usuarioSinPassword });
+    }
+
+    async listar(req, res) {
+        const usuarios = await usuarioService.listar({
+            busqueda: req.query.busqueda,
+            rol: req.query.rol
+        });
+        res.json({ success: true, data: usuarios });
+    }
+
+    async cambiarRol(req, res) {
+        const usuario = await usuarioService.cambiarRol(req.params.id, req.body.rol, req.usuario.id);
+        res.json({ success: true, data: usuario });
     }
 }
 
 module.exports = new UsuarioController();
-
-
-
-
-
-
-
-
