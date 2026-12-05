@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/useAuth';
-import { useNumeroAnimado } from '../../hooks/useNumeroAnimado';
 import { obtenerEstadisticas } from '../../services/reservaService';
 import { mesATexto, rangoMesUTC } from '../../utils/fechas';
 import { formatearPrecio } from '../../utils/precios';
 import { TIPOS, etiquetaPlural, etiquetaSingular, tonoDelTipo } from '../../utils/tipos';
 import SelectorMes from '../../components/SelectorMes';
+import Metrica from '../../components/Metrica';
 
 const ESPACIO_ACTIVO = 1;
 
@@ -30,17 +30,6 @@ function resumir(lista) {
     };
 }
 
-function Metrica({ titulo, valor, formato, nota }) {
-    const mostrado = useNumeroAnimado(valor);
-
-    return (
-        <div className="metrica">
-            <p className="metrica-titulo">{titulo}</p>
-            <p className="metrica-valor">{formato(mostrado)}</p>
-            <p className="metrica-nota">{nota}</p>
-        </div>
-    );
-}
 
 export default function AdminOcupacionPage() {
     const { token, cerrarSesion } = useAuth();
