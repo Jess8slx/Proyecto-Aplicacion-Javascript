@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 import { ArrowRight } from 'lucide-react';
 import { listarEspacios } from '../services/espacioService';
 import { listarFacilidades } from '../services/facilidadService';
